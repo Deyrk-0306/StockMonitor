@@ -1,0 +1,218 @@
+"""Evidence book and the gate every model answer must pass.
+
+The model never decides whether a claim is sourced. The server issues evidence
+IDs, and drops any claim whose IDs are missing or whose numbers do not occur in
+the cited evidence.
+"""
+
+from __future__ import annotations
+
+import json
+import re
+import unicodedata
+from datetime import date, datetime, timedelta, timezone
+
+TAIPEI = timezone(timedelta(hours=8))
+# Days after which a source type is shown as old.
+FRESH_DAYS = {"price": 5, "technical": 5, "institutional": 7, "announcement": 7, "news": 3, "fundamental": 150,
+              "cashflow": 150, "valuation": 7, "dividend": 120, "portfolio": 5, "screener": 150, "company": 400}
+UNITS = {"兆": 1e12, "億": 1e8, "萬": 1e4, "千": 1e3, "張": 1e3}
+NUMBER = re.compile(r"(?<![A-Za-z0-9.])[-+]?\d[\d,]*(?:\.\d+)?(?![\d])")
+DATE = re.compile(r"(?<!\d)(\d{4})[-/年.](\d{1,2})(?:[-/月.](\d{1,2}))?日?")
+UP = re.compile(r"上漲|漲幅|漲了|年增|月增|成長|買超")
+DOWN = re.compile(r"下跌|跌幅|跌了|年減|月減|衰退|賣超")
+UNSOURCED = "目前沒有足夠來源可以回答這個問題，所以不提供建議。"
+FORBIDDEN = re.compile(r"保證(獲利|賺|報酬)|穩賺|必漲|必跌|一定會?(漲|跌|賺)|all[- ]?in|歐印|梭哈|全部賣出|全數賣出|全部出清|清倉|重壓|融資買", re.I)
+OUTSIDE = {"news", "announcement"}
+# Something happened: only a text source can back that, never a price or a ratio.
+EVENT = re.compile(r"宣布|宣佈|公布|公佈|收購|併購|合併案|訴訟|裁員|擴產|簽約|下市|減資|增資|接獲|傳出|報導|訂單|已實現")
+BENCHMARK = re.compile(r"(?:市場|同業|產業|行業|業界|大盤|歷史)(?:的)?(?:平均|均值|水準|水平)")
+DIGITS = {**{d: i for i, d in enumerate("零一二三四五六七八九")}, "〇": 0, "兩": 2}
+CHINESE = re.compile(r"(百分之)?([零〇一二兩三四五六七八九十百千萬億]+)(?=\s*(元|塊|成|倍|點|%|個百分點|張|億|萬|美元|台幣))|百分之([零〇一二兩三四五六七八九十百]+)")
+GLUED = re.compile(r"((?:TWD|NTD|NT|USD|US|EPS|PER|PBR|PE|PB|ROE|ROA))(?=[-+]?\d)|([A-Za-z])(?=\d[\d,.]*\s*(?:元|%|倍|億|萬|美元))", re.I)
+
+
+def _chinese_number(text) -> int:
+    total = section = digit = 0
+    for char in text:
+        if char in DIGITS:
+            digit = DIGITS[char]
+        elif char in "十百千":
+            section, digit = section + (digit or 1) * {"十": 10, "百": 100, "千": 1000}[char], 0
+        else:
+            total, section, digit = (total + section + digit or 1) * {"萬": 10**4, "億": 10**8}[char], 0, 0
+    return total + section + digit
+
+
+def _arabic(match) -> str:
+    value = _chinese_number(match[2] or match[4])
+    return f"{value}%" if match[1] or match[4] else str(value)
+
+
+def normalize(text) -> str:
+    """One spelling for numbers, so 兩千元, EPS60 and １５００ cannot slip past the check."""
+    text = unicodedata.normalize("NFKC", str(text)).replace("−", "-").replace("‑", "-").replace("–", "-")
+    text = re.sub(r"(\d+)成(?!長|為|立|本|交|功)", lambda m: f"{int(m[1]) * 10}%", CHINESE.sub(_arabic, text))
+    return GLUED.sub(lambda m: m[0] + " ", text)
+
+
+class EvidenceBook:
+    def __init__(self, today: date | None = None):
+        self.items: dict[str, dict] = {}
+        self.names: dict[str, str] = {}  # companies seen in this run
+        self.asked: set[str] = set()     # companies the user named
+        self.today = today or datetime.now(TAIPEI).date()
+
+    def add(self, kind, source, url, as_of, fetched_at, data) -> str:
+        key = f"E{len(self.items) + 1}"
+        self.items[key] = {"id": key, "kind": kind, "source": source, "url": url if str(url or "").startswith("https://") else None,
+                           "as_of": str(as_of)[:10] if as_of else None, "fetched_at": fetched_at, "data": data,
+                           "stale": self._stale(kind, as_of)}
+        return key
+
+    def _stale(self, kind, as_of) -> bool:
+        try:
+            return (self.today - date.fromisoformat(str(as_of)[:10])).days > FRESH_DAYS.get(kind, 7)
+        except ValueError:
+            return True
+
+
+def _flatten(value, numbers, texts):
+    if isinstance(value, bool) or value is None:
+        return
+    if isinstance(value, (int, float)):
+        numbers.append(float(value))
+    elif isinstance(value, dict):
+        for item in value.values():
+            _flatten(item, numbers, texts)
+    elif isinstance(value, (list, tuple)):
+        for item in value:
+            _flatten(item, numbers, texts)
+    else:
+        text = normalize(value)
+        texts.append(text)
+        for raw, end in ((m.group(), m.end()) for m in NUMBER.finditer(text)):
+            base = float(raw.replace(",", ""))
+            numbers.append(base)
+            if text[end:].lstrip()[:1] in UNITS:
+                numbers.append(base * UNITS[text[end:].lstrip()[0]])
+
+
+def _supported(value, decimals, scale, numbers, sign=0) -> bool:
+    # Display rounding only: 67% for 67.03 passes, a round "5%" borrowed from 5.12 does not.
+    rounding = 0.5 * 10 ** -decimals * scale * 1.0001
+    matches = [number for number in numbers if abs(abs(value * scale) - abs(number)) <= min(rounding, abs(number) * 0.01 + 1e-9)]
+    return bool(matches) and (not sign or any(number * sign >= 0 for number in matches))
+
+
+def _direction(before, raw, tail) -> int:
+    """Catch a right number with the wrong direction, such as 漲 5% for -5%."""
+    if raw.startswith("-"):
+        return -1
+    words = UP.findall(before[-8:]), DOWN.findall(before[-8:])
+    if not re.match(r"\s*(%|張|股|萬|億)", tail) or bool(words[0]) == bool(words[1]):
+        return 0
+    return 1 if words[0] else -1
+
+
+def unsupported_numbers(text, evidence) -> list[str]:
+    """Numbers in text that no cited evidence contains, allowing display rounding."""
+    text = normalize(text)
+    numbers, texts = [], []
+    for item in evidence:
+        _flatten([item["data"], item["as_of"], item["source"]], numbers, texts)
+    joined, missing = " ".join(texts), []
+    dates = {(int(y), int(m), int(d) if d else None) for y, m, d in DATE.findall(joined)}
+    months = {(y, m) for y, m, _ in dates}
+
+    def check_date(match):
+        y, m, d = int(match[1]), int(match[2]), int(match[3]) if match[3] else None
+        if (d and (y, m, d) not in dates) or (not d and (y, m) not in months):
+            missing.append(match[0])
+        return " "
+
+    rest = re.sub(r"\[?E\d+\]?", " ", DATE.sub(check_date, text))
+    for match in NUMBER.finditer(rest):
+        raw, tail = match.group().replace(",", ""), rest[match.end():].lstrip()
+        value, decimals = float(raw), len(raw.partition(".")[2])
+        if re.match(r"(日|週|周|個月|月|季|年)", tail) and value == int(value):
+            if value <= 12 or re.search(rf"(?<!\d){int(value)}(?!\d)", joined) or any(value == n for n in numbers):
+                continue
+        # Bare list counters are harmless; anything with a unit or a move is a claim.
+        moving = re.search(r"漲|跌|升|降|目標|上看|下看", rest[max(0, match.start() - 8):match.start()]) or re.match(r"個百分點", tail)
+        if not moving and value == int(value) and abs(value) <= 10 and re.match(r"(項|個(?!月)|點(?!\d)|家|檔|則|條|、|\)|\.(?!\d))", tail):
+            continue
+        # Lot counts may be stored as lots or as shares.
+        scales = (1, 1e3) if tail[:1] == "張" else (UNITS.get(tail[:1], 1),)
+        sign = _direction(rest[:match.start()], raw, tail)
+        if not any(_supported(value, decimals, scale, numbers, sign) for scale in scales):
+            missing.append(match.group())
+    return missing
+
+
+def named(text, names) -> set[str]:
+    text = normalize(text)
+    return {code for code, name in names.items() if (name and normalize(name) in text)
+            or re.search(rf"(?<![A-Za-z0-9]){re.escape(code.split('.')[0])}(?![A-Za-z0-9])", text)}
+
+
+def _wrong_company(text, cited, book) -> str | None:
+    """A real number from another company is still a wrong answer."""
+    names, about = named(text, book.names), set()
+    for item in cited:
+        code = item["data"].get("symbol")
+        about |= ({code} if code else set()) | named(json.dumps(item["data"], ensure_ascii=False), book.names)
+    label = lambda codes: "、".join(book.names.get(code) or code for code in sorted(codes))
+    if names - about:
+        return f"引用的資料不是{label(names - about)}的"
+    if not names and book.asked and all(item["data"].get("symbol") for item in cited) and not about & book.asked:
+        return f"引用的是{label(about)}的資料，不是使用者問的公司"
+    return None
+
+
+def _rows_for(text, item, book) -> dict:
+    """In a table, only the rows of the companies in the sentence count."""
+    names = named(text, book.names)
+    data = {key: [row for row in value if row.get("symbol") in names] or value
+            if names and key in {"holdings", "items"} and all(isinstance(row, dict) and row.get("symbol") for row in value) else value
+            for key, value in item["data"].items()}
+    return {**item, "data": data}
+
+
+def gate(answer, book: EvidenceBook) -> dict:
+    """Keep only sourced claims. Returns display-safe claims and removal reasons."""
+    kept, removed = [], []
+    claims = answer.get("claims") if isinstance(answer, dict) else None
+    for claim in claims if isinstance(claims, list) else []:
+        text = re.sub(r"https?://\S+|\s*\[?E\d+\]?(?:[,、]\s*)?", "", str(claim.get("text") or "")).strip()[:600] if isinstance(claim, dict) else ""
+        ids = claim.get("evidence") if isinstance(claim, dict) else None
+        ids = list(dict.fromkeys(str(i) for i in ids)) if isinstance(ids, list) else []
+        if not text:
+            continue
+        cited = [book.items[i] for i in ids if i in book.items]
+        reason = None
+        if not ids or not cited:
+            reason = "沒有附來源"
+        elif len(cited) != len(ids):
+            reason = "引用了不存在的來源"
+        elif FORBIDDEN.search(text):
+            reason = "含有保證報酬或極端操作的說法"
+        elif any(word not in json.dumps([item["data"] for item in cited], ensure_ascii=False) for word in BENCHMARK.findall(text)):
+            reason = "和平均值比較，但沒有查到平均值"
+        elif not OUTSIDE & {item["kind"] for item in cited} and any(word not in json.dumps([item["data"] for item in cited], ensure_ascii=False) for word in EVENT.findall(text)):
+            reason = "提到事件，但引用的不是新聞或公告"
+        else:
+            missing = unsupported_numbers(text, [_rows_for(text, item, book) for item in cited])
+            reason = _wrong_company(text, cited, book)
+            if missing and not reason:
+                reason = "數字不在引用的來源內：" + "、".join(missing[:4])
+        if reason:
+            removed.append({"text": text, "reason": reason})
+        else:
+            kind = claim.get("kind") if claim.get("kind") in {"fact", "advice", "risk"} else "fact"
+            kept.append({"kind": kind, "text": text, "evidence": ids, "stale": all(item["stale"] for item in cited)})
+    used = {i for claim in kept for i in claim["evidence"]}
+    return {"claims": kept, "removed": removed,
+            "sources": [{k: v for k, v in item.items() if k != "data"} | {"preview": json.dumps(item["data"], ensure_ascii=False)[:1500]}
+                        for key, item in book.items.items() if key in used],
+            "message": None if kept else UNSOURCED}

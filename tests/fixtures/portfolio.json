@@ -1,0 +1,410 @@
+{
+ "snapshot": {
+  "indices": [
+   {
+    "symbol": "^GSPC",
+    "price": 7649.96,
+    "change_pct": -0.18,
+    "currency": "USD"
+   },
+   {
+    "symbol": "^DJI",
+    "price": 52317.66,
+    "change_pct": -1.04,
+    "currency": "USD"
+   },
+   {
+    "symbol": "^IXIC",
+    "price": 26072.777,
+    "change_pct": 0.25,
+    "currency": "USD"
+   },
+   {
+    "symbol": "^VIX",
+    "price": 19.14,
+    "change_pct": 0.58,
+    "currency": "USD"
+   }
+  ],
+  "crypto": [
+   {
+    "symbol": "BTC-USD",
+    "price": 81523.95,
+    "change_pct": 0.26,
+    "currency": "USD"
+   },
+   {
+    "symbol": "ETH-USD",
+    "price": 2401.8,
+    "change_pct": 0.65,
+    "currency": "USD"
+   },
+   {
+    "symbol": "SOL-USD",
+    "price": 104.55,
+    "change_pct": 0.97,
+    "currency": "USD"
+   },
+   {
+    "symbol": "BNB-USD",
+    "price": 747.03,
+    "change_pct": 2.27,
+    "currency": "USD"
+   }
+  ],
+  "fx": [
+   {
+    "symbol": "EURUSD=X",
+    "price": 1.1201,
+    "change_pct": -0.3,
+    "currency": "USD"
+   },
+   {
+    "symbol": "GBPUSD=X",
+    "price": 1.338,
+    "change_pct": -0.12,
+    "currency": "USD"
+   },
+   {
+    "symbol": "JPYUSD=X",
+    "price": 0.0064,
+    "change_pct": 1.2,
+    "currency": "USD"
+   }
+  ],
+  "etfs": [
+   {
+    "symbol": "SPY",
+    "price": 762.46,
+    "change_pct": -0.2,
+    "currency": "USD"
+   },
+   {
+    "symbol": "QQQ",
+    "price": 707.67,
+    "change_pct": 0.45,
+    "currency": "USD"
+   },
+   {
+    "symbol": "GLD",
+    "price": 366.29,
+    "change_pct": -0.73,
+    "currency": "USD"
+   }
+  ],
+  "timestamp": "2026-10-23T15:06:37.907736+00:00"
+ },
+ "holdings": [
+  {
+   "symbol": "0050.TW",
+   "name": "元大台灣50",
+   "cost": 85.52,
+   "qty": 100,
+   "note": "測試資料",
+   "price": 106.9,
+   "change": 0.0,
+   "change_pct": 0.0,
+   "prev_close": 106.9,
+   "52w_high": 116.6,
+   "52w_low": 59.45,
+   "currency": "TWD",
+   "exchange": "TAI",
+   "pnl_per_share": 21.38000000000001,
+   "pnl_total": 2138.000000000001,
+   "pnl_pct": 25.00000000000002,
+   "market_value": 10690.0,
+   "cost_total": 8552.0,
+   "quote_status": "live",
+   "quote_fetched_at": "2026-10-23T15:06:36.329887+00:00",
+   "ta_status": "unavailable"
+  },
+  {
+   "symbol": "1101.TW",
+   "name": "台泥",
+   "cost": 19.37,
+   "qty": 1,
+   "note": "測試資料",
+   "price": 14.9,
+   "change": 0.0,
+   "change_pct": 0.0,
+   "prev_close": 14.9,
+   "52w_high": 19.55,
+   "52w_low": 14.85,
+   "currency": "TWD",
+   "exchange": "TAI",
+   "pnl_per_share": -4.470000000000001,
+   "pnl_total": -4.470000000000001,
+   "pnl_pct": -23.076923076923084,
+   "market_value": 14.9,
+   "cost_total": 19.37,
+   "quote_status": "live",
+   "quote_fetched_at": "2026-10-23T15:06:36.329887+00:00",
+   "ta_status": "unavailable"
+  },
+  {
+   "symbol": "2317.TW",
+   "name": "鴻海",
+   "cost": 269.5,
+   "qty": 300,
+   "note": "測試資料",
+   "price": 245.0,
+   "change": 0.0,
+   "change_pct": 0.0,
+   "prev_close": 245.0,
+   "52w_high": 314.0,
+   "52w_low": 187.5,
+   "currency": "TWD",
+   "exchange": "TAI",
+   "pnl_per_share": -24.5,
+   "pnl_total": -7350.0,
+   "pnl_pct": -9.090909090909093,
+   "market_value": 73500.0,
+   "cost_total": 80850.0,
+   "quote_status": "live",
+   "quote_fetched_at": "2026-10-23T15:06:36.329887+00:00",
+   "ta_status": "unavailable"
+  },
+  {
+   "symbol": "2330.TW",
+   "name": "台積電",
+   "cost": 1669.5,
+   "qty": 20,
+   "note": "測試資料",
+   "price": 2385.0,
+   "change": 0.0,
+   "change_pct": 0.0,
+   "prev_close": 2385.0,
+   "52w_high": 2590.0,
+   "52w_low": 1375.0,
+   "currency": "TWD",
+   "exchange": "TAI",
+   "pnl_per_share": 715.5,
+   "pnl_total": 14310.0,
+   "pnl_pct": 42.85714285714286,
+   "market_value": 47700.0,
+   "cost_total": 33390.0,
+   "quote_status": "live",
+   "quote_fetched_at": "2026-10-23T15:06:36.329887+00:00",
+   "ta_status": "unavailable"
+  },
+  {
+   "symbol": "2303.TW",
+   "name": "聯電",
+   "cost": 35.28,
+   "qty": 1,
+   "note": "測試資料",
+   "price": 29.4,
+   "change": 0.0,
+   "change_pct": 0.0,
+   "prev_close": 29.4,
+   "52w_high": 36.3,
+   "52w_low": 22.55,
+   "currency": "TWD",
+   "exchange": "TAI",
+   "pnl_per_share": -5.880000000000003,
+   "pnl_total": -5.880000000000003,
+   "pnl_pct": -16.666666666666675,
+   "market_value": 29.4,
+   "cost_total": 35.28,
+   "quote_status": "live",
+   "quote_fetched_at": "2026-10-23T15:06:36.329887+00:00",
+   "ta_status": "unavailable"
+  },
+  {
+   "symbol": "3680.TWO",
+   "name": "家登",
+   "cost": 553.3,
+   "qty": 50,
+   "note": "測試資料",
+   "price": 503.0,
+   "change": 0.0,
+   "change_pct": 0.0,
+   "prev_close": 503.0,
+   "52w_high": 623.0,
+   "52w_low": 313.0,
+   "currency": "TWD",
+   "exchange": "TWO",
+   "pnl_per_share": -50.299999999999955,
+   "pnl_total": -2514.9999999999977,
+   "pnl_pct": -9.090909090909083,
+   "market_value": 25150.0,
+   "cost_total": 27664.999999999996,
+   "quote_status": "live",
+   "quote_fetched_at": "2026-10-23T15:06:36.329887+00:00",
+   "ta_status": "unavailable"
+  },
+  {
+   "symbol": "NVDA",
+   "name": "輝達",
+   "cost": 191.51,
+   "qty": 10,
+   "note": "測試資料",
+   "price": 212.785,
+   "change": 0.575,
+   "change_pct": 0.27,
+   "prev_close": 212.2100067138672,
+   "52w_high": 243.37,
+   "52w_low": 164.27,
+   "currency": "USD",
+   "exchange": "NMS",
+   "ta": {
+    "RSI": 40.085407064301435,
+    "MACD": -2.4825361907318495,
+    "MACD_signal": -0.4641253270843253,
+    "MACD_hist": null,
+    "SMA20": 225.64600000000002,
+    "SMA50": 222.52439999999987,
+    "BB_upper": 242.34564239138035,
+    "BB_middle": null,
+    "BB_lower": 208.94635760861968,
+    "volume": 25372326
+   },
+   "summary": {
+    "RECOMMENDATION": "SELL",
+    "BUY": 5,
+    "SELL": 14,
+    "NEUTRAL": 7
+   },
+   "pnl_per_share": 21.275000000000006,
+   "pnl_total": 212.75000000000006,
+   "pnl_pct": 11.109080465772037,
+   "market_value": 2127.85,
+   "cost_total": 1915.1,
+   "quote_status": "live",
+   "quote_fetched_at": "2026-10-23T15:06:36.329887+00:00",
+   "ta_status": "live",
+   "ta_fetched_at": "2026-10-23T15:06:36.329887+00:00"
+  },
+  {
+   "symbol": "AMD",
+   "name": "超微",
+   "cost": 35.4,
+   "qty": 30,
+   "note": "測試資料",
+   "price": 33.71,
+   "change": -0.01,
+   "change_pct": -0.03,
+   "prev_close": 33.720001220703125,
+   "52w_high": 54.08,
+   "52w_low": 19.48,
+   "currency": "USD",
+   "exchange": "NMS",
+   "ta": {
+    "RSI": 40.492673040703195,
+    "MACD": -1.6438747151528972,
+    "MACD_signal": -0.8126707596182617,
+    "MACD_hist": null,
+    "SMA20": 38.75699999999999,
+    "SMA50": 38.605799999999995,
+    "BB_upper": 47.42896136984033,
+    "BB_middle": null,
+    "BB_lower": 30.08503863015965,
+    "volume": 7595235
+   },
+   "summary": {
+    "RECOMMENDATION": "SELL",
+    "BUY": 3,
+    "SELL": 13,
+    "NEUTRAL": 10
+   },
+   "pnl_per_share": -1.6899999999999977,
+   "pnl_total": -50.69999999999993,
+   "pnl_pct": -4.7740112994350214,
+   "market_value": 1011.3000000000001,
+   "cost_total": 1062.0,
+   "quote_status": "live",
+   "quote_fetched_at": "2026-10-23T15:06:36.329887+00:00",
+   "ta_status": "live",
+   "ta_fetched_at": "2026-10-23T15:06:36.329887+00:00"
+  },
+  {
+   "symbol": "TSLA",
+   "name": "特斯拉",
+   "cost": 431.54,
+   "qty": 5,
+   "note": "測試資料",
+   "price": 375.25,
+   "change": 0.67,
+   "change_pct": 0.18,
+   "prev_close": 374.5799865722656,
+   "52w_high": 498.83,
+   "52w_low": 297.38,
+   "currency": "USD",
+   "exchange": "NMS",
+   "ta": {
+    "RSI": 52.332206445562385,
+    "MACD": 2.7559816747528885,
+    "MACD_signal": 2.7899557201990994,
+    "MACD_hist": null,
+    "SMA20": 369.94224999999983,
+    "SMA50": 363.79820000000024,
+    "BB_upper": 390.3736529070633,
+    "BB_middle": null,
+    "BB_lower": 349.5108470929364,
+    "volume": 14963922
+   },
+   "summary": {
+    "RECOMMENDATION": "BUY",
+    "BUY": 11,
+    "SELL": 5,
+    "NEUTRAL": 10
+   },
+   "pnl_per_share": -56.29000000000002,
+   "pnl_total": -281.4500000000001,
+   "pnl_pct": -13.043982017889421,
+   "market_value": 1876.25,
+   "cost_total": 2157.7000000000003,
+   "quote_status": "live",
+   "quote_fetched_at": "2026-10-23T15:06:36.329887+00:00",
+   "ta_status": "live",
+   "ta_fetched_at": "2026-10-23T15:06:36.329887+00:00"
+  }
+ ],
+ "watchlist": {
+  "2454.TW": {
+   "price": 4010.0,
+   "change_pct": 0.0,
+   "change": 0.0,
+   "currency": "TWD",
+   "quote_status": "live",
+   "quote_fetched_at": "2026-10-23T15:06:36.329887+00:00",
+   "ta": null,
+   "summary": null
+  },
+  "MSFT": {
+   "price": 525.45,
+   "change_pct": 0.84,
+   "change": 4.37,
+   "currency": "USD",
+   "quote_status": "live",
+   "quote_fetched_at": "2026-10-23T15:06:36.329887+00:00",
+   "ta": {
+    "RSI": 52.86535122515435,
+    "MACD": 7.186555246884382,
+    "MACD_signal": 9.458979249395949,
+    "MACD_hist": null,
+    "SMA20": 526.7237500000001,
+    "SMA50": 508.4363000000001,
+    "BB_upper": 546.9535697903327,
+    "BB_middle": null,
+    "BB_lower": 506.4939302096675,
+    "volume": 3930881
+   },
+   "summary": {
+    "RECOMMENDATION": "BUY",
+    "BUY": 10,
+    "SELL": 7,
+    "NEUTRAL": 9
+   }
+  }
+ },
+ "fx_rates": {
+  "usd_twd": 32.56,
+  "status": "live",
+  "fetched_at": "2026-10-23T15:06:36.329887+00:00"
+ },
+ "status": "live",
+ "snapshot_status": "live",
+ "fetched_at": "2026-10-23T15:06:36.329887+00:00",
+ "refresh_attempted_at": "2026-10-23T15:06:36.329887+00:00"
+}

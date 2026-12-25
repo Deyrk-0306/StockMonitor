@@ -1,0 +1,498 @@
+{
+ "schema_version": 2,
+ "status": "live",
+ "fetched_at": "2026-10-23T15:06:36.329887+00:00",
+ "refresh_attempted_at": "2026-10-23T15:06:36.329887+00:00",
+ "source": "Yahoo Finance chart events",
+ "data": {
+  "0050.TW": {
+   "dividends": [
+    {
+     "date": 1784595600,
+     "date_str": "2026-07-21",
+     "amount": 0.6
+    },
+    {
+     "date": 1769043600,
+     "date_str": "2026-01-22",
+     "amount": 1.0
+    },
+    {
+     "date": 1753059600,
+     "date_str": "2025-07-21",
+     "amount": 0.36
+    },
+    {
+     "date": 1737075600,
+     "date_str": "2025-01-17",
+     "amount": 0.675
+    },
+    {
+     "date": 1721091600,
+     "date_str": "2024-07-16",
+     "amount": 0.25
+    },
+    {
+     "date": 1705453200,
+     "date_str": "2024-01-17",
+     "amount": 0.75
+    },
+    {
+     "date": 1689642000,
+     "date_str": "2023-07-18",
+     "amount": 0.475
+    },
+    {
+     "date": 1675040400,
+     "date_str": "2023-01-30",
+     "amount": 0.65
+    },
+    {
+     "date": 1659402000,
+     "date_str": "2022-08-02",
+     "amount": 0.0575
+    },
+    {
+     "date": 1658106000,
+     "date_str": "2022-07-18",
+     "amount": 0.45
+    },
+    {
+     "date": 1642726800,
+     "date_str": "2022-01-21",
+     "amount": 0.8
+    }
+   ],
+   "annual_total": 1.6,
+   "last_amount": 0.6,
+   "last_date": "2026-07-21",
+   "count_5y": 11,
+   "next_date": null,
+   "yield_pct": 1.4967,
+   "yield_basis": "trailing_12_months",
+   "source": "Yahoo Finance",
+   "status": "live",
+   "fetched_at": "2026-10-23T15:06:36.329887+00:00"
+  },
+  "1101.TW": {
+   "dividends": [
+    {
+     "date": 1782176400,
+     "date_str": "2026-06-23",
+     "amount": 2.0
+    }
+   ],
+   "annual_total": 2.0,
+   "last_amount": 2.0,
+   "last_date": "2026-06-23",
+   "count_5y": 1,
+   "next_date": null,
+   "yield_pct": 13.4228,
+   "yield_basis": "trailing_12_months",
+   "source": "Yahoo Finance",
+   "status": "live",
+   "fetched_at": "2026-10-23T15:06:36.329887+00:00"
+  },
+  "2317.TW": {
+   "dividends": [
+    {
+     "date": 1782954000,
+     "date_str": "2026-07-02",
+     "amount": 7.171792
+    },
+    {
+     "date": 1751418000,
+     "date_str": "2025-07-02",
+     "amount": 5.799984
+    },
+    {
+     "date": 1719882000,
+     "date_str": "2024-07-02",
+     "amount": 5.4
+    },
+    {
+     "date": 1688432400,
+     "date_str": "2023-07-04",
+     "amount": 5.3
+    },
+    {
+     "date": 1656896400,
+     "date_str": "2022-07-04",
+     "amount": 5.2
+    }
+   ],
+   "annual_total": 7.171792,
+   "last_amount": 7.171792,
+   "last_date": "2026-07-02",
+   "count_5y": 5,
+   "next_date": null,
+   "yield_pct": 2.9273,
+   "yield_basis": "trailing_12_months",
+   "source": "Yahoo Finance",
+   "status": "live",
+   "fetched_at": "2026-10-23T15:06:36.329887+00:00"
+  },
+  "2330.TW": {
+   "dividends": [
+    {
+     "date": 1789520400,
+     "date_str": "2026-09-16",
+     "amount": 7.000001
+    },
+    {
+     "date": 1781139600,
+     "date_str": "2026-06-11",
+     "amount": 6.000036
+    },
+    {
+     "date": 1773709200,
+     "date_str": "2026-03-17",
+     "amount": 6.000036
+    },
+    {
+     "date": 1765414800,
+     "date_str": "2025-12-11",
+     "amount": 5.000011
+    },
+    {
+     "date": 1757984400,
+     "date_str": "2025-09-16",
+     "amount": 5.000018
+    },
+    {
+     "date": 1749690000,
+     "date_str": "2025-06-12",
+     "amount": 4.50002
+    },
+    {
+     "date": 1742259600,
+     "date_str": "2025-03-18",
+     "amount": 4.50002
+    },
+    {
+     "date": 1733965200,
+     "date_str": "2024-12-12",
+     "amount": 3.999637
+    },
+    {
+     "date": 1726102800,
+     "date_str": "2024-09-12",
+     "amount": 4.000138
+    },
+    {
+     "date": 1718240400,
+     "date_str": "2024-06-13",
+     "amount": 3.49979
+    },
+    {
+     "date": 1710723600,
+     "date_str": "2024-03-18",
+     "amount": 3.49979
+    },
+    {
+     "date": 1702515600,
+     "date_str": "2023-12-14",
+     "amount": 3.0
+    },
+    {
+     "date": 1694653200,
+     "date_str": "2023-09-14",
+     "amount": 3.0
+    },
+    {
+     "date": 1686790800,
+     "date_str": "2023-06-15",
+     "amount": 2.749821
+    },
+    {
+     "date": 1678928400,
+     "date_str": "2023-03-16",
+     "amount": 2.749821
+    },
+    {
+     "date": 1671066000,
+     "date_str": "2022-12-15",
+     "amount": 2.75
+    },
+    {
+     "date": 1663203600,
+     "date_str": "2022-09-15",
+     "amount": 2.75
+    },
+    {
+     "date": 1655341200,
+     "date_str": "2022-06-16",
+     "amount": 2.75
+    },
+    {
+     "date": 1647392400,
+     "date_str": "2022-03-16",
+     "amount": 2.75
+    },
+    {
+     "date": 1639616400,
+     "date_str": "2021-12-16",
+     "amount": 2.75
+    }
+   ],
+   "annual_total": 24.000084,
+   "last_amount": 7.000001,
+   "last_date": "2026-09-16",
+   "count_5y": 20,
+   "next_date": null,
+   "yield_pct": 1.0063,
+   "yield_basis": "trailing_12_months",
+   "source": "Yahoo Finance",
+   "status": "live",
+   "fetched_at": "2026-10-23T15:06:36.329887+00:00"
+  },
+  "2303.TW": {
+   "dividends": [
+    {
+     "date": 1784768400,
+     "date_str": "2026-07-23",
+     "amount": 1.0
+    },
+    {
+     "date": 1758762000,
+     "date_str": "2025-09-25",
+     "amount": 2.1951
+    },
+    {
+     "date": 1753318800,
+     "date_str": "2025-07-24",
+     "amount": 1.353659
+    },
+    {
+     "date": 1721955600,
+     "date_str": "2024-07-26",
+     "amount": 1.463415
+    },
+    {
+     "date": 1689814800,
+     "date_str": "2023-07-20",
+     "amount": 2.439024
+    },
+    {
+     "date": 1658970000,
+     "date_str": "2022-07-28",
+     "amount": 3.04878
+    }
+   ],
+   "annual_total": 1.0,
+   "last_amount": 1.0,
+   "last_date": "2026-07-23",
+   "count_5y": 6,
+   "next_date": null,
+   "yield_pct": 3.4014,
+   "yield_basis": "trailing_12_months",
+   "source": "Yahoo Finance",
+   "status": "live",
+   "fetched_at": "2026-10-23T15:06:36.329887+00:00"
+  },
+  "3680.TWO": {
+   "dividends": [
+    {
+     "date": 1779843600,
+     "date_str": "2026-05-27",
+     "amount": 4.99734
+    },
+    {
+     "date": 1765414800,
+     "date_str": "2025-12-11",
+     "amount": 1.9
+    },
+    {
+     "date": 1750122000,
+     "date_str": "2025-06-17",
+     "amount": 5.099985
+    },
+    {
+     "date": 1734570000,
+     "date_str": "2024-12-19",
+     "amount": 3.796146
+    },
+    {
+     "date": 1718845200,
+     "date_str": "2024-06-20",
+     "amount": 3.5
+    },
+    {
+     "date": 1703120400,
+     "date_str": "2023-12-21",
+     "amount": 4.007362
+    },
+    {
+     "date": 1686877200,
+     "date_str": "2023-06-16",
+     "amount": 3.903664
+    },
+    {
+     "date": 1670806800,
+     "date_str": "2022-12-12",
+     "amount": 3.959387
+    },
+    {
+     "date": 1655341200,
+     "date_str": "2022-06-16",
+     "amount": 1.97686
+    },
+    {
+     "date": 1641171600,
+     "date_str": "2022-01-03",
+     "amount": 0.796128
+    }
+   ],
+   "annual_total": 6.89734,
+   "last_amount": 4.99734,
+   "last_date": "2026-05-27",
+   "count_5y": 10,
+   "next_date": null,
+   "yield_pct": 1.3712,
+   "yield_basis": "trailing_12_months",
+   "source": "Yahoo Finance",
+   "status": "live",
+   "fetched_at": "2026-10-23T15:06:36.329887+00:00"
+  },
+  "NVDA": {
+   "dividends": [
+    {
+     "date": 1789047000,
+     "date_str": "2026-09-10",
+     "amount": 0.25
+    },
+    {
+     "date": 1780579800,
+     "date_str": "2026-06-04",
+     "amount": 0.25
+    },
+    {
+     "date": 1773235800,
+     "date_str": "2026-03-11",
+     "amount": 0.01
+    },
+    {
+     "date": 1764858600,
+     "date_str": "2025-12-04",
+     "amount": 0.01
+    },
+    {
+     "date": 1757597400,
+     "date_str": "2025-09-11",
+     "amount": 0.01
+    },
+    {
+     "date": 1749648600,
+     "date_str": "2025-06-11",
+     "amount": 0.01
+    },
+    {
+     "date": 1741786200,
+     "date_str": "2025-03-12",
+     "amount": 0.01
+    },
+    {
+     "date": 1733409000,
+     "date_str": "2024-12-05",
+     "amount": 0.01
+    },
+    {
+     "date": 1726147800,
+     "date_str": "2024-09-12",
+     "amount": 0.01
+    },
+    {
+     "date": 1718112600,
+     "date_str": "2024-06-11",
+     "amount": 0.01
+    },
+    {
+     "date": 1709649000,
+     "date_str": "2024-03-05",
+     "amount": 0.004
+    },
+    {
+     "date": 1701786600,
+     "date_str": "2023-12-05",
+     "amount": 0.004
+    },
+    {
+     "date": 1694007000,
+     "date_str": "2023-09-06",
+     "amount": 0.004
+    },
+    {
+     "date": 1686144600,
+     "date_str": "2023-06-07",
+     "amount": 0.004
+    },
+    {
+     "date": 1678199400,
+     "date_str": "2023-03-07",
+     "amount": 0.004
+    },
+    {
+     "date": 1669818600,
+     "date_str": "2022-11-30",
+     "amount": 0.004
+    },
+    {
+     "date": 1662557400,
+     "date_str": "2022-09-07",
+     "amount": 0.004
+    },
+    {
+     "date": 1654695000,
+     "date_str": "2022-06-08",
+     "amount": 0.004
+    },
+    {
+     "date": 1646231400,
+     "date_str": "2022-03-02",
+     "amount": 0.004
+    },
+    {
+     "date": 1638369000,
+     "date_str": "2021-12-01",
+     "amount": 0.004
+    }
+   ],
+   "annual_total": 0.52,
+   "last_amount": 0.25,
+   "last_date": "2026-09-10",
+   "count_5y": 20,
+   "next_date": null,
+   "yield_pct": 0.2444,
+   "yield_basis": "trailing_12_months",
+   "source": "Yahoo Finance",
+   "status": "live",
+   "fetched_at": "2026-10-23T15:06:36.329887+00:00"
+  },
+  "AMD": {
+   "dividends": [],
+   "annual_total": 0,
+   "last_amount": null,
+   "last_date": null,
+   "count_5y": 0,
+   "next_date": null,
+   "yield_pct": 0.0,
+   "yield_basis": "trailing_12_months",
+   "source": "Yahoo Finance",
+   "status": "live",
+   "fetched_at": "2026-10-23T15:06:36.329887+00:00"
+  },
+  "TSLA": {
+   "dividends": [],
+   "annual_total": 0,
+   "last_amount": null,
+   "last_date": null,
+   "count_5y": 0,
+   "next_date": null,
+   "yield_pct": 0.0,
+   "yield_basis": "trailing_12_months",
+   "source": "Yahoo Finance",
+   "status": "live",
+   "fetched_at": "2026-10-23T15:06:36.329887+00:00"
+  }
+ }
+}

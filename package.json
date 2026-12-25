@@ -1,0 +1,15 @@
+{
+  "private": true,
+  "scripts": {
+    "test:browser": "node --test tests/browser_e2e_test.js tests/agent_e2e_test.js tests/holdings_e2e_test.js",
+    "test:cold-start": "node --test tests/cold_start_test.js",
+    "test:ux": "node tests/ux_review_test.js",
+    "test:live": "node tests/live_workbench_smoke.js",
+    "test:price-live": "node tests/live_price_experiment_smoke.js",
+    "test:history-live": "node tests/live_ledger_history_smoke.js",
+    "test:official-price-live": "node tests/live_official_price_smoke.js"
+  },
+  "devDependencies": {
+    "playwright": "^1.63.0"
+  }
+}

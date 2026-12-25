@@ -1,0 +1,13 @@
+__pycache__/
+*.py[cod]
+data.json.*.tmp
+_backups/
+architecture.html
+node_modules/
+playwright-report/
+test-results/
+research.sqlite3*
+private-ledger.sqlite3*
+stockmonitor-private-ledger*.json
+/data.json
+/dividend.json
