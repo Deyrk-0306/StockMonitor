@@ -15,7 +15,7 @@ let serverStartError;
 let serverOutput = "";
 
 // The page always syncs its own private state on 127.0.0.1; agent_e2e_test.js covers that.
-const isPrivateSync = (url) => /^http:\/\/127\.0\.0\.1:\d+\/api\/(state\/import|patrol)$/.test(url);
+const isPrivateSync = (url) => /^http:\/\/127\.0\.0\.1:\d+\/api\/(state\/import|patrol|advice)$/.test(url);
 
 async function freePort() {
   const socket = net.createServer();
@@ -71,7 +71,7 @@ before(async () => {
     });
     await context.route("**/api/portfolio", (route) => route.fulfill({ status: 200, contentType: "application/json", body: fixture("portfolio.json") }));
     await context.route("**/api/dividends", (route) => route.fulfill({ status: 200, contentType: "application/json", body: fixture("dividend.json") }));
-    await context.route(/\/api\/(state|patrol|agent\/models)/, (route) => route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ initialized: false, models: [], default: "gpt-oss:20b", status: "empty" }) }));
+    await context.route(/\/api\/(state|patrol|advice|agent\/models)/, (route) => route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ initialized: false, models: [], default: "gpt-oss:20b", status: "empty" }) }));
     return context;
   };
 });

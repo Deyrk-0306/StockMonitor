@@ -1,0 +1,993 @@
+{
+ "run_at": "2026-12-25T18:18:18+08:00",
+ "from": "2016-12-26",
+ "split": "2022-12-16",
+ "to": "2026-12-24",
+ "stocks": 300,
+ "tested": 36,
+ "chosen_on_early": [
+  {
+   "period": 60,
+   "rule": 2,
+   "horizon": 60,
+   "early": {
+    "signals": 2196,
+    "months": 66,
+    "return_pct": 3.82,
+    "excess_pct": 0.9,
+    "monthly_excess_pct": 1.08,
+    "t": 1.66,
+    "win_rate_pct": 50.1,
+    "beat_rate_pct": 43.1
+   },
+   "late": {
+    "signals": 1784,
+    "months": 46,
+    "return_pct": 10.86,
+    "excess_pct": 1.55,
+    "monthly_excess_pct": -0.07,
+    "t": -0.07,
+    "win_rate_pct": 55.0,
+    "beat_rate_pct": 39.1
+   }
+  },
+  {
+   "period": 20,
+   "rule": 2,
+   "horizon": 20,
+   "early": {
+    "signals": 5105,
+    "months": 70,
+    "return_pct": 0.96,
+    "excess_pct": 0.15,
+    "monthly_excess_pct": 0.25,
+    "t": 1.3,
+    "win_rate_pct": 46.2,
+    "beat_rate_pct": 43.9
+   },
+   "late": {
+    "signals": 4125,
+    "months": 48,
+    "return_pct": 2.74,
+    "excess_pct": 0.77,
+    "monthly_excess_pct": 0.74,
+    "t": 2.85,
+    "win_rate_pct": 50.9,
+    "beat_rate_pct": 42.9
+   }
+  },
+  {
+   "period": 50,
+   "rule": 2,
+   "horizon": 60,
+   "early": {
+    "signals": 2828,
+    "months": 67,
+    "return_pct": 3.91,
+    "excess_pct": 0.75,
+    "monthly_excess_pct": 0.43,
+    "t": 0.68,
+    "win_rate_pct": 49.5,
+    "beat_rate_pct": 42.7
+   },
+   "late": {
+    "signals": 2341,
+    "months": 46,
+    "return_pct": 11.33,
+    "excess_pct": 2.19,
+    "monthly_excess_pct": 1.04,
+    "t": 0.97,
+    "win_rate_pct": 56.6,
+    "beat_rate_pct": 40.7
+   }
+  }
+ ],
+ "all": [
+  {
+   "period": 20,
+   "rule": 1,
+   "horizon": 20,
+   "early": {
+    "signals": 1757,
+    "months": 70,
+    "return_pct": -0.21,
+    "excess_pct": -0.47,
+    "monthly_excess_pct": -0.53,
+    "t": -2.46,
+    "win_rate_pct": 43.5,
+    "beat_rate_pct": 41.9
+   },
+   "late": {
+    "signals": 1328,
+    "months": 48,
+    "return_pct": 2.61,
+    "excess_pct": -0.18,
+    "monthly_excess_pct": -0.46,
+    "t": -1.04,
+    "win_rate_pct": 50.9,
+    "beat_rate_pct": 38.6
+   }
+  },
+  {
+   "period": 20,
+   "rule": 1,
+   "horizon": 60,
+   "early": {
+    "signals": 1699,
+    "months": 68,
+    "return_pct": 1.77,
+    "excess_pct": -0.54,
+    "monthly_excess_pct": -0.5,
+    "t": -1.17,
+    "win_rate_pct": 48.1,
+    "beat_rate_pct": 40.7
+   },
+   "late": {
+    "signals": 1278,
+    "months": 46,
+    "return_pct": 5.48,
+    "excess_pct": -1.41,
+    "monthly_excess_pct": -1.25,
+    "t": -1.07,
+    "win_rate_pct": 49.5,
+    "beat_rate_pct": 37.2
+   }
+  },
+  {
+   "period": 20,
+   "rule": 2,
+   "horizon": 20,
+   "early": {
+    "signals": 5105,
+    "months": 70,
+    "return_pct": 0.96,
+    "excess_pct": 0.15,
+    "monthly_excess_pct": 0.25,
+    "t": 1.3,
+    "win_rate_pct": 46.2,
+    "beat_rate_pct": 43.9
+   },
+   "late": {
+    "signals": 4125,
+    "months": 48,
+    "return_pct": 2.74,
+    "excess_pct": 0.77,
+    "monthly_excess_pct": 0.74,
+    "t": 2.85,
+    "win_rate_pct": 50.9,
+    "beat_rate_pct": 42.9
+   }
+  },
+  {
+   "period": 20,
+   "rule": 2,
+   "horizon": 60,
+   "early": {
+    "signals": 5025,
+    "months": 68,
+    "return_pct": 2.99,
+    "excess_pct": -0.08,
+    "monthly_excess_pct": 0.1,
+    "t": 0.3,
+    "win_rate_pct": 48.6,
+    "beat_rate_pct": 41.1
+   },
+   "late": {
+    "signals": 3954,
+    "months": 46,
+    "return_pct": 8.72,
+    "excess_pct": 0.93,
+    "monthly_excess_pct": 0.92,
+    "t": 1.29,
+    "win_rate_pct": 55.5,
+    "beat_rate_pct": 39.6
+   }
+  },
+  {
+   "period": 20,
+   "rule": 3,
+   "horizon": 20,
+   "early": {
+    "signals": 6258,
+    "months": 70,
+    "return_pct": 0.84,
+    "excess_pct": -0.1,
+    "monthly_excess_pct": -0.27,
+    "t": -1.54,
+    "win_rate_pct": 47.0,
+    "beat_rate_pct": 43.1
+   },
+   "late": {
+    "signals": 3990,
+    "months": 48,
+    "return_pct": 1.58,
+    "excess_pct": -0.33,
+    "monthly_excess_pct": -0.33,
+    "t": -1.19,
+    "win_rate_pct": 48.5,
+    "beat_rate_pct": 40.4
+   }
+  },
+  {
+   "period": 20,
+   "rule": 3,
+   "horizon": 60,
+   "early": {
+    "signals": 6182,
+    "months": 68,
+    "return_pct": 2.43,
+    "excess_pct": -0.52,
+    "monthly_excess_pct": -0.56,
+    "t": -1.57,
+    "win_rate_pct": 49.8,
+    "beat_rate_pct": 40.7
+   },
+   "late": {
+    "signals": 3849,
+    "months": 46,
+    "return_pct": 6.1,
+    "excess_pct": -1.09,
+    "monthly_excess_pct": -1.03,
+    "t": -2.0,
+    "win_rate_pct": 54.2,
+    "beat_rate_pct": 37.3
+   }
+  },
+  {
+   "period": 50,
+   "rule": 1,
+   "horizon": 20,
+   "early": {
+    "signals": 1076,
+    "months": 69,
+    "return_pct": 0.9,
+    "excess_pct": -0.22,
+    "monthly_excess_pct": 0.04,
+    "t": 0.08,
+    "win_rate_pct": 49.2,
+    "beat_rate_pct": 43.1
+   },
+   "late": {
+    "signals": 772,
+    "months": 48,
+    "return_pct": 1.61,
+    "excess_pct": -0.43,
+    "monthly_excess_pct": -0.34,
+    "t": -0.55,
+    "win_rate_pct": 46.5,
+    "beat_rate_pct": 37.0
+   }
+  },
+  {
+   "period": 50,
+   "rule": 1,
+   "horizon": 60,
+   "early": {
+    "signals": 1041,
+    "months": 67,
+    "return_pct": 2.49,
+    "excess_pct": -0.34,
+    "monthly_excess_pct": -0.48,
+    "t": -0.82,
+    "win_rate_pct": 50.4,
+    "beat_rate_pct": 41.7
+   },
+   "late": {
+    "signals": 740,
+    "months": 46,
+    "return_pct": 5.28,
+    "excess_pct": -1.64,
+    "monthly_excess_pct": -1.25,
+    "t": -0.91,
+    "win_rate_pct": 50.1,
+    "beat_rate_pct": 36.2
+   }
+  },
+  {
+   "period": 50,
+   "rule": 2,
+   "horizon": 20,
+   "early": {
+    "signals": 2902,
+    "months": 69,
+    "return_pct": 1.2,
+    "excess_pct": 0.05,
+    "monthly_excess_pct": -0.17,
+    "t": -0.51,
+    "win_rate_pct": 48.2,
+    "beat_rate_pct": 42.5
+   },
+   "late": {
+    "signals": 2483,
+    "months": 48,
+    "return_pct": 2.77,
+    "excess_pct": 0.27,
+    "monthly_excess_pct": -0.08,
+    "t": -0.2,
+    "win_rate_pct": 52.5,
+    "beat_rate_pct": 41.8
+   }
+  },
+  {
+   "period": 50,
+   "rule": 2,
+   "horizon": 60,
+   "early": {
+    "signals": 2828,
+    "months": 67,
+    "return_pct": 3.91,
+    "excess_pct": 0.75,
+    "monthly_excess_pct": 0.43,
+    "t": 0.68,
+    "win_rate_pct": 49.5,
+    "beat_rate_pct": 42.7
+   },
+   "late": {
+    "signals": 2341,
+    "months": 46,
+    "return_pct": 11.33,
+    "excess_pct": 2.19,
+    "monthly_excess_pct": 1.04,
+    "t": 0.97,
+    "win_rate_pct": 56.6,
+    "beat_rate_pct": 40.7
+   }
+  },
+  {
+   "period": 50,
+   "rule": 3,
+   "horizon": 20,
+   "early": {
+    "signals": 3142,
+    "months": 69,
+    "return_pct": 0.93,
+    "excess_pct": 0.08,
+    "monthly_excess_pct": -0.12,
+    "t": -0.54,
+    "win_rate_pct": 46.8,
+    "beat_rate_pct": 42.9
+   },
+   "late": {
+    "signals": 2210,
+    "months": 48,
+    "return_pct": 1.94,
+    "excess_pct": -0.42,
+    "monthly_excess_pct": -0.49,
+    "t": -1.51,
+    "win_rate_pct": 53.5,
+    "beat_rate_pct": 40.5
+   }
+  },
+  {
+   "period": 50,
+   "rule": 3,
+   "horizon": 60,
+   "early": {
+    "signals": 3075,
+    "months": 67,
+    "return_pct": 3.15,
+    "excess_pct": 0.27,
+    "monthly_excess_pct": -0.14,
+    "t": -0.37,
+    "win_rate_pct": 50.6,
+    "beat_rate_pct": 42.6
+   },
+   "late": {
+    "signals": 2117,
+    "months": 46,
+    "return_pct": 6.55,
+    "excess_pct": -1.26,
+    "monthly_excess_pct": -1.24,
+    "t": -1.53,
+    "win_rate_pct": 55.7,
+    "beat_rate_pct": 36.3
+   }
+  },
+  {
+   "period": 60,
+   "rule": 1,
+   "horizon": 20,
+   "early": {
+    "signals": 903,
+    "months": 66,
+    "return_pct": 0.72,
+    "excess_pct": -0.39,
+    "monthly_excess_pct": -0.46,
+    "t": -1.27,
+    "win_rate_pct": 46.4,
+    "beat_rate_pct": 40.9
+   },
+   "late": {
+    "signals": 643,
+    "months": 48,
+    "return_pct": 0.78,
+    "excess_pct": -1.22,
+    "monthly_excess_pct": -1.04,
+    "t": -1.79,
+    "win_rate_pct": 45.1,
+    "beat_rate_pct": 40.0
+   }
+  },
+  {
+   "period": 60,
+   "rule": 1,
+   "horizon": 60,
+   "early": {
+    "signals": 865,
+    "months": 64,
+    "return_pct": 3.21,
+    "excess_pct": -0.18,
+    "monthly_excess_pct": 0.02,
+    "t": 0.03,
+    "win_rate_pct": 49.9,
+    "beat_rate_pct": 41.5
+   },
+   "late": {
+    "signals": 613,
+    "months": 46,
+    "return_pct": 2.22,
+    "excess_pct": -4.26,
+    "monthly_excess_pct": -4.49,
+    "t": -3.4,
+    "win_rate_pct": 44.0,
+    "beat_rate_pct": 33.4
+   }
+  },
+  {
+   "period": 60,
+   "rule": 2,
+   "horizon": 20,
+   "early": {
+    "signals": 2292,
+    "months": 68,
+    "return_pct": 1.43,
+    "excess_pct": -0.04,
+    "monthly_excess_pct": -0.0,
+    "t": -0.01,
+    "win_rate_pct": 48.6,
+    "beat_rate_pct": 42.1
+   },
+   "late": {
+    "signals": 1883,
+    "months": 48,
+    "return_pct": 2.78,
+    "excess_pct": 0.0,
+    "monthly_excess_pct": -0.24,
+    "t": -0.6,
+    "win_rate_pct": 52.7,
+    "beat_rate_pct": 39.9
+   }
+  },
+  {
+   "period": 60,
+   "rule": 2,
+   "horizon": 60,
+   "early": {
+    "signals": 2196,
+    "months": 66,
+    "return_pct": 3.82,
+    "excess_pct": 0.9,
+    "monthly_excess_pct": 1.08,
+    "t": 1.66,
+    "win_rate_pct": 50.1,
+    "beat_rate_pct": 43.1
+   },
+   "late": {
+    "signals": 1784,
+    "months": 46,
+    "return_pct": 10.86,
+    "excess_pct": 1.55,
+    "monthly_excess_pct": -0.07,
+    "t": -0.07,
+    "win_rate_pct": 55.0,
+    "beat_rate_pct": 39.1
+   }
+  },
+  {
+   "period": 60,
+   "rule": 3,
+   "horizon": 20,
+   "early": {
+    "signals": 2540,
+    "months": 68,
+    "return_pct": 0.85,
+    "excess_pct": -0.11,
+    "monthly_excess_pct": -0.17,
+    "t": -0.6,
+    "win_rate_pct": 46.9,
+    "beat_rate_pct": 42.4
+   },
+   "late": {
+    "signals": 1780,
+    "months": 48,
+    "return_pct": 1.86,
+    "excess_pct": -0.59,
+    "monthly_excess_pct": -0.64,
+    "t": -1.58,
+    "win_rate_pct": 49.9,
+    "beat_rate_pct": 39.2
+   }
+  },
+  {
+   "period": 60,
+   "rule": 3,
+   "horizon": 60,
+   "early": {
+    "signals": 2487,
+    "months": 66,
+    "return_pct": 3.07,
+    "excess_pct": 0.31,
+    "monthly_excess_pct": 0.06,
+    "t": 0.13,
+    "win_rate_pct": 50.7,
+    "beat_rate_pct": 43.1
+   },
+   "late": {
+    "signals": 1706,
+    "months": 46,
+    "return_pct": 6.11,
+    "excess_pct": -1.61,
+    "monthly_excess_pct": -1.85,
+    "t": -2.18,
+    "win_rate_pct": 54.5,
+    "beat_rate_pct": 35.2
+   }
+  },
+  {
+   "period": 120,
+   "rule": 1,
+   "horizon": 20,
+   "early": {
+    "signals": 494,
+    "months": 64,
+    "return_pct": 1.06,
+    "excess_pct": -0.26,
+    "monthly_excess_pct": -0.39,
+    "t": -0.87,
+    "win_rate_pct": 46.2,
+    "beat_rate_pct": 39.9
+   },
+   "late": {
+    "signals": 388,
+    "months": 47,
+    "return_pct": 1.37,
+    "excess_pct": -0.96,
+    "monthly_excess_pct": -1.44,
+    "t": -2.3,
+    "win_rate_pct": 48.5,
+    "beat_rate_pct": 37.4
+   }
+  },
+  {
+   "period": 120,
+   "rule": 1,
+   "horizon": 60,
+   "early": {
+    "signals": 474,
+    "months": 62,
+    "return_pct": 2.6,
+    "excess_pct": -1.07,
+    "monthly_excess_pct": -1.22,
+    "t": -1.55,
+    "win_rate_pct": 50.4,
+    "beat_rate_pct": 41.4
+   },
+   "late": {
+    "signals": 378,
+    "months": 45,
+    "return_pct": 3.85,
+    "excess_pct": -3.15,
+    "monthly_excess_pct": -4.29,
+    "t": -3.68,
+    "win_rate_pct": 48.1,
+    "beat_rate_pct": 35.2
+   }
+  },
+  {
+   "period": 120,
+   "rule": 2,
+   "horizon": 20,
+   "early": {
+    "signals": 1497,
+    "months": 65,
+    "return_pct": 1.5,
+    "excess_pct": 0.08,
+    "monthly_excess_pct": 0.04,
+    "t": 0.12,
+    "win_rate_pct": 50.8,
+    "beat_rate_pct": 44.5
+   },
+   "late": {
+    "signals": 1317,
+    "months": 48,
+    "return_pct": 1.6,
+    "excess_pct": 0.01,
+    "monthly_excess_pct": -0.21,
+    "t": -0.43,
+    "win_rate_pct": 49.6,
+    "beat_rate_pct": 42.5
+   }
+  },
+  {
+   "period": 120,
+   "rule": 2,
+   "horizon": 60,
+   "early": {
+    "signals": 1459,
+    "months": 63,
+    "return_pct": 4.3,
+    "excess_pct": 0.99,
+    "monthly_excess_pct": 0.5,
+    "t": 0.57,
+    "win_rate_pct": 52.1,
+    "beat_rate_pct": 43.5
+   },
+   "late": {
+    "signals": 1183,
+    "months": 46,
+    "return_pct": 7.33,
+    "excess_pct": 1.0,
+    "monthly_excess_pct": 2.1,
+    "t": 1.26,
+    "win_rate_pct": 51.6,
+    "beat_rate_pct": 40.7
+   }
+  },
+  {
+   "period": 120,
+   "rule": 3,
+   "horizon": 20,
+   "early": {
+    "signals": 1373,
+    "months": 64,
+    "return_pct": 0.7,
+    "excess_pct": 0.07,
+    "monthly_excess_pct": 0.0,
+    "t": 0.01,
+    "win_rate_pct": 47.7,
+    "beat_rate_pct": 45.9
+   },
+   "late": {
+    "signals": 960,
+    "months": 48,
+    "return_pct": 1.42,
+    "excess_pct": -0.23,
+    "monthly_excess_pct": -0.2,
+    "t": -0.4,
+    "win_rate_pct": 49.1,
+    "beat_rate_pct": 40.4
+   }
+  },
+  {
+   "period": 120,
+   "rule": 3,
+   "horizon": 60,
+   "early": {
+    "signals": 1349,
+    "months": 62,
+    "return_pct": 2.77,
+    "excess_pct": -0.1,
+    "monthly_excess_pct": -0.14,
+    "t": -0.21,
+    "win_rate_pct": 51.6,
+    "beat_rate_pct": 42.1
+   },
+   "late": {
+    "signals": 903,
+    "months": 46,
+    "return_pct": 5.35,
+    "excess_pct": -0.39,
+    "monthly_excess_pct": 0.22,
+    "t": 0.15,
+    "win_rate_pct": 51.7,
+    "beat_rate_pct": 39.8
+   }
+  },
+  {
+   "period": 200,
+   "rule": 1,
+   "horizon": 20,
+   "early": {
+    "signals": 279,
+    "months": 55,
+    "return_pct": 1.37,
+    "excess_pct": -0.38,
+    "monthly_excess_pct": -0.02,
+    "t": -0.03,
+    "win_rate_pct": 49.5,
+    "beat_rate_pct": 43.0
+   },
+   "late": {
+    "signals": 250,
+    "months": 44,
+    "return_pct": 2.75,
+    "excess_pct": -0.17,
+    "monthly_excess_pct": -0.71,
+    "t": -1.1,
+    "win_rate_pct": 50.8,
+    "beat_rate_pct": 38.0
+   }
+  },
+  {
+   "period": 200,
+   "rule": 1,
+   "horizon": 60,
+   "early": {
+    "signals": 268,
+    "months": 53,
+    "return_pct": 3.2,
+    "excess_pct": -1.83,
+    "monthly_excess_pct": -1.22,
+    "t": -0.81,
+    "win_rate_pct": 53.0,
+    "beat_rate_pct": 35.1
+   },
+   "late": {
+    "signals": 237,
+    "months": 42,
+    "return_pct": 7.5,
+    "excess_pct": -1.41,
+    "monthly_excess_pct": -1.68,
+    "t": -0.99,
+    "win_rate_pct": 49.8,
+    "beat_rate_pct": 30.8
+   }
+  },
+  {
+   "period": 200,
+   "rule": 2,
+   "horizon": 20,
+   "early": {
+    "signals": 997,
+    "months": 61,
+    "return_pct": 0.98,
+    "excess_pct": -0.26,
+    "monthly_excess_pct": -0.46,
+    "t": -1.29,
+    "win_rate_pct": 50.4,
+    "beat_rate_pct": 44.0
+   },
+   "late": {
+    "signals": 812,
+    "months": 48,
+    "return_pct": 0.29,
+    "excess_pct": -0.76,
+    "monthly_excess_pct": -1.5,
+    "t": -2.37,
+    "win_rate_pct": 48.2,
+    "beat_rate_pct": 40.5
+   }
+  },
+  {
+   "period": 200,
+   "rule": 2,
+   "horizon": 60,
+   "early": {
+    "signals": 973,
+    "months": 59,
+    "return_pct": 3.48,
+    "excess_pct": -0.22,
+    "monthly_excess_pct": -0.46,
+    "t": -0.63,
+    "win_rate_pct": 52.9,
+    "beat_rate_pct": 40.4
+   },
+   "late": {
+    "signals": 701,
+    "months": 46,
+    "return_pct": 5.74,
+    "excess_pct": 0.3,
+    "monthly_excess_pct": -2.46,
+    "t": -1.44,
+    "win_rate_pct": 53.2,
+    "beat_rate_pct": 42.8
+   }
+  },
+  {
+   "period": 200,
+   "rule": 3,
+   "horizon": 20,
+   "early": {
+    "signals": 751,
+    "months": 62,
+    "return_pct": 1.19,
+    "excess_pct": 0.08,
+    "monthly_excess_pct": 0.12,
+    "t": 0.32,
+    "win_rate_pct": 50.6,
+    "beat_rate_pct": 47.1
+   },
+   "late": {
+    "signals": 554,
+    "months": 47,
+    "return_pct": 0.82,
+    "excess_pct": -0.28,
+    "monthly_excess_pct": -0.04,
+    "t": -0.04,
+    "win_rate_pct": 48.7,
+    "beat_rate_pct": 45.3
+   }
+  },
+  {
+   "period": 200,
+   "rule": 3,
+   "horizon": 60,
+   "early": {
+    "signals": 734,
+    "months": 60,
+    "return_pct": 2.85,
+    "excess_pct": -0.5,
+    "monthly_excess_pct": -0.65,
+    "t": -1.0,
+    "win_rate_pct": 55.3,
+    "beat_rate_pct": 42.2
+   },
+   "late": {
+    "signals": 521,
+    "months": 45,
+    "return_pct": 5.55,
+    "excess_pct": 0.2,
+    "monthly_excess_pct": -0.86,
+    "t": -0.41,
+    "win_rate_pct": 53.4,
+    "beat_rate_pct": 39.7
+   }
+  },
+  {
+   "period": 240,
+   "rule": 1,
+   "horizon": 20,
+   "early": {
+    "signals": 202,
+    "months": 53,
+    "return_pct": 0.46,
+    "excess_pct": -1.73,
+    "monthly_excess_pct": -2.35,
+    "t": -2.68,
+    "win_rate_pct": 48.5,
+    "beat_rate_pct": 40.1
+   },
+   "late": {
+    "signals": 175,
+    "months": 41,
+    "return_pct": 2.26,
+    "excess_pct": -1.01,
+    "monthly_excess_pct": -0.26,
+    "t": -0.22,
+    "win_rate_pct": 45.1,
+    "beat_rate_pct": 37.1
+   }
+  },
+  {
+   "period": 240,
+   "rule": 1,
+   "horizon": 60,
+   "early": {
+    "signals": 194,
+    "months": 51,
+    "return_pct": 3.95,
+    "excess_pct": -0.75,
+    "monthly_excess_pct": -0.39,
+    "t": -0.25,
+    "win_rate_pct": 52.1,
+    "beat_rate_pct": 41.2
+   },
+   "late": {
+    "signals": 169,
+    "months": 39,
+    "return_pct": 8.89,
+    "excess_pct": -2.27,
+    "monthly_excess_pct": -0.79,
+    "t": -0.32,
+    "win_rate_pct": 56.8,
+    "beat_rate_pct": 35.5
+   }
+  },
+  {
+   "period": 240,
+   "rule": 2,
+   "horizon": 20,
+   "early": {
+    "signals": 843,
+    "months": 58,
+    "return_pct": 0.75,
+    "excess_pct": -0.31,
+    "monthly_excess_pct": -0.62,
+    "t": -1.26,
+    "win_rate_pct": 47.6,
+    "beat_rate_pct": 43.7
+   },
+   "late": {
+    "signals": 650,
+    "months": 46,
+    "return_pct": 0.22,
+    "excess_pct": -1.03,
+    "monthly_excess_pct": -0.63,
+    "t": -0.9,
+    "win_rate_pct": 45.5,
+    "beat_rate_pct": 38.9
+   }
+  },
+  {
+   "period": 240,
+   "rule": 2,
+   "horizon": 60,
+   "early": {
+    "signals": 810,
+    "months": 56,
+    "return_pct": 1.72,
+    "excess_pct": -1.05,
+    "monthly_excess_pct": -1.35,
+    "t": -1.56,
+    "win_rate_pct": 47.8,
+    "beat_rate_pct": 39.8
+   },
+   "late": {
+    "signals": 560,
+    "months": 44,
+    "return_pct": 2.6,
+    "excess_pct": -2.04,
+    "monthly_excess_pct": -1.62,
+    "t": -0.9,
+    "win_rate_pct": 49.3,
+    "beat_rate_pct": 38.4
+   }
+  },
+  {
+   "period": 240,
+   "rule": 3,
+   "horizon": 20,
+   "early": {
+    "signals": 686,
+    "months": 60,
+    "return_pct": 0.06,
+    "excess_pct": -1.0,
+    "monthly_excess_pct": -0.71,
+    "t": -1.56,
+    "win_rate_pct": 46.5,
+    "beat_rate_pct": 40.5
+   },
+   "late": {
+    "signals": 450,
+    "months": 46,
+    "return_pct": 0.93,
+    "excess_pct": -1.0,
+    "monthly_excess_pct": -1.25,
+    "t": -1.96,
+    "win_rate_pct": 49.3,
+    "beat_rate_pct": 39.8
+   }
+  },
+  {
+   "period": 240,
+   "rule": 3,
+   "horizon": 60,
+   "early": {
+    "signals": 660,
+    "months": 58,
+    "return_pct": 0.15,
+    "excess_pct": -2.4,
+    "monthly_excess_pct": -2.97,
+    "t": -3.87,
+    "win_rate_pct": 44.8,
+    "beat_rate_pct": 37.6
+   },
+   "late": {
+    "signals": 422,
+    "months": 44,
+    "return_pct": 1.95,
+    "excess_pct": -3.31,
+    "monthly_excess_pct": -5.1,
+    "t": -3.56,
+    "win_rate_pct": 51.2,
+    "beat_rate_pct": 38.9
+   }
+  }
+ ],
+ "limits": [
+  "樣本是現在獲利最高的公司，已倒閉或衰退的公司不在內，報酬偏樂觀；因此主要看和同日同一批股票平均的差距",
+  "收盤價未計入股利",
+  "勝率以扣除約 0.6% 來回成本後為正計算；報酬與差距未扣成本",
+  "測試了多組設定，其中少數看起來有效可能只是巧合"
+ ]
+}

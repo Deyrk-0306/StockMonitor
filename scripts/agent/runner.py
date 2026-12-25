@@ -32,6 +32,9 @@ SYSTEM = """你是本機股票研究助理，使用繁體中文（台灣用語�
 6. 用台灣說法：本益比、股價淨值比、殖利率、停損、停利。
 7. 給建議時要同時查支持與反對的資料，不保證報酬。
 資料查夠了就停止呼叫工具，簡短寫下你的結論。"""
+FIND_STOCKS = re.compile(r"新股票|推薦|選股|找.{0,20}(?:股|檔|公司)|葛蘭碧|策略|篩選|條件")
+FIND_RULES = """
+8. 使用者要找新股票時：他提到自己的策略或規則，就用 run_strategy；他說了條件，就用 run_screener 照他的條件；他提到葛蘭碧法則，就用 scan_granville；都沒有，就先用 run_strategy，不可自己訂條件。選出後，再對前 2 檔還沒持有的公司查 get_technicals 與 get_institutional，才給建議。scan_granville 已含均線資料，改查這幾檔的 get_fundamentals。"""
 FINAL = """把結論整理成 JSON：{"claims":[{"kind":"fact|advice|risk","text":"一句完整的話","evidence":["E1"]}]}
 - 每一條都要附 evidence_id，只能用這些：%s
 - 數字照抄來源，可以四捨五入，不可自己計算新的數字。
@@ -39,6 +42,7 @@ FINAL = """把結論整理成 JSON：{"claims":[{"kind":"fact|advice|risk","text
 - 比較或說明高低時，要寫出各自的數字。
 - 持股的損益都是未實現損益。
 - text 裡不要寫網址或 evidence_id。
+- 第一條直接回答使用者問的，問到數字就寫出數字；部分查得到就先回答那部分。查不到他問的公司時，不要改談別的公司或持股。
 - 先寫最重要的結論，最多 6 條。使用者要建議時，advice 至少一條、risk 至少一條，並說明依據。
 - 沒有來源支持的內容不要寫。"""
 
@@ -46,7 +50,7 @@ FINAL = """把結論整理成 JSON：{"claims":[{"kind":"fact|advice|risk","text
 TERMS = {"利好": "利多", "市盈率": "本益比", "市淨率": "股價淨值比", "股息率": "殖利率", "淨利潤": "淨利", "止損": "停損", "止盈": "停利"}
 
 
-def _parse(content):
+def parse(content):
     text = str(content or "").strip()
     for foreign, local in TERMS.items():
         text = text.replace(foreign, local)
@@ -59,7 +63,7 @@ def _parse(content):
 
 
 def run(question, toolbox: Toolbox, book: EvidenceBook, *, model=llm.DEFAULT_MODEL, history=(), chat=llm.chat, on_step=lambda step: None, clock=time.monotonic) -> dict:
-    messages = [{"role": "system", "content": SYSTEM.format(today=book.today.isoformat())}]
+    messages = [{"role": "system", "content": SYSTEM.format(today=book.today.isoformat()) + (FIND_RULES if FIND_STOCKS.search(question) else "")}]
     for past in history:
         toolbox.read_outside_text |= bool(past.get("outside_text"))
         messages += [{"role": "user", "content": past["question"]}, {"role": "assistant", "content": past["answer"]}]
@@ -98,14 +102,17 @@ def run(question, toolbox: Toolbox, book: EvidenceBook, *, model=llm.DEFAULT_MOD
     if book.items and (not toolbox.drafts or WANTS_ANSWER.search(question)):
         messages.append({"role": "user", "content": FINAL % "、".join(book.items)})
         reply = chat(model, messages, schema=SCHEMA)
-        result = gate(_parse(reply.get("content")), book)
+        result = gate(parse(reply.get("content")), book)
         if result["removed"] or not result["claims"]:
             problems = "\n".join(f"- {row['text']}（{row['reason']}）" for row in result["removed"]) or "- 沒有輸出有效的 claims"
             messages += [{"role": "assistant", "content": reply.get("content") or "{}"},
                          {"role": "user", "content": "以下內容未通過來源檢查：\n" + problems + "\n請修正或刪除，重新輸出完整 JSON。"}]
-            second = gate(_parse(chat(model, messages, schema=SCHEMA).get("content")), book)
+            second = gate(parse(chat(model, messages, schema=SCHEMA).get("content")), book)
             if len(second["claims"]) >= len(result["claims"]):
                 result = second
+    if toolbox.findings:
+        merged = gate({"claims": toolbox.findings + result["claims"]}, book)
+        result = {**merged, "removed": merged["removed"] + result["removed"]}
     if toolbox.change_requested and not toolbox.drafts and CHANGE_WORDS.search(question):
         # A failed edit must not turn into invented advice about the edit.
         reason = next((gap for gap in reversed(gaps) if gap.startswith(LABELS["propose_change"])), "")

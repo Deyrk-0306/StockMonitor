@@ -5,15 +5,16 @@ from __future__ import annotations
 import sqlite3
 
 from .. import announcement_store, state_store
-from ..agent import llm, patrol, prices, runner, tools
+from ..agent import advice, llm, patrol, prices, runner, tools
 from .config import MODEL_RE, log
 
 JOBS = runner.Jobs()
+ADVICE = advice.Daily()
 
 
 class AgentRoutes:
-    def _toolbox(self, question):
-        return lambda book: tools.Toolbox(book, question, self._fetch_yahoo_json, self._fetch_official_month)
+    def _toolbox(self, question, strategies=()):
+        return lambda book: tools.Toolbox(book, question, self._fetch_yahoo_json, self._fetch_official_month, strategies=strategies)
 
     def _patrol_price(self, symbol):
         return prices.latest(symbol, self._fetch_yahoo_json, self._fetch_official_month)
@@ -49,6 +50,8 @@ class AgentRoutes:
             self._agent_reply(state_store.read)
         elif path == "/api/patrol":
             self._agent_reply(lambda: patrol.stored() or {"day": patrol.today(), "status": "none"})
+        elif path == "/api/advice":
+            self._agent_reply(ADVICE.read)
         elif path == "/api/agent/models":
             self._agent_reply(lambda: {"models": llm.models(), "default": llm.DEFAULT_MODEL})
         elif path.startswith("/api/agent/runs/"):
@@ -68,6 +71,8 @@ class AgentRoutes:
             "/api/agent/draft": lambda: tools.resolve_draft(body["id"], body["accept"] is True),
             "/api/patrol": lambda: patrol.run(self._patrol_price, self._patrol_announcements, force=body.get("force") is True),
         }
+        actions["/api/advice"] = lambda: ADVICE.start(lambda question, book: self._toolbox(question)(book), force=body.get("force") is True,
+                                                      wait=advice.wait_for(lambda: JOBS.current is not None))
         if path in actions:
             self._agent_reply(actions[path])
         else:
@@ -79,4 +84,4 @@ class AgentRoutes:
             raise ValueError("請輸入 1 到 1000 字的問題")
         if not isinstance(model, str) or not MODEL_RE.fullmatch(model):
             raise ValueError("模型名稱無效")
-        return {"id": JOBS.start(question.strip(), model, self._toolbox(question))}
+        return {"id": JOBS.start(question.strip(), model, self._toolbox(question, tools.clean_strategies(body.get("strategies"))))}

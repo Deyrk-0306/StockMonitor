@@ -1,0 +1,170 @@
+{
+ "model": "gpt-oss:20b",
+ "period": 60,
+ "horizon": 20,
+ "before": {
+  "questions": 28,
+  "rule_correct": 23,
+  "side_correct": 26,
+  "outcome_correct": 17
+ },
+ "practice": {
+  "questions": 28,
+  "rule_correct": 27,
+  "side_correct": 28,
+  "outcome_correct": 14
+ },
+ "corrections": 1,
+ "after": {
+  "questions": 28,
+  "rule_correct": 23,
+  "side_correct": 26,
+  "outcome_correct": 15
+ },
+ "baselines": {
+  "follow_the_rule_outcome_correct": 16,
+  "always_the_common_answer": 16
+ },
+ "answers": [
+  {
+   "truth": 3,
+   "before": 3,
+   "after": 3
+  },
+  {
+   "truth": 5,
+   "before": 6,
+   "after": 6
+  },
+  {
+   "truth": 4,
+   "before": 4,
+   "after": 4
+  },
+  {
+   "truth": 4,
+   "before": 4,
+   "after": 4
+  },
+  {
+   "truth": 1,
+   "before": 2,
+   "after": 1
+  },
+  {
+   "truth": 3,
+   "before": 3,
+   "after": 3
+  },
+  {
+   "truth": 7,
+   "before": 7,
+   "after": 0
+  },
+  {
+   "truth": 8,
+   "before": 8,
+   "after": 8
+  },
+  {
+   "truth": 1,
+   "before": 1,
+   "after": 1
+  },
+  {
+   "truth": 4,
+   "before": 4,
+   "after": 4
+  },
+  {
+   "truth": 0,
+   "before": 0,
+   "after": 0
+  },
+  {
+   "truth": 6,
+   "before": 0,
+   "after": 6
+  },
+  {
+   "truth": 0,
+   "before": 0,
+   "after": 0
+  },
+  {
+   "truth": 5,
+   "before": 6,
+   "after": 5
+  },
+  {
+   "truth": 2,
+   "before": 2,
+   "after": 2
+  },
+  {
+   "truth": 7,
+   "before": 0,
+   "after": 6
+  },
+  {
+   "truth": 5,
+   "before": 5,
+   "after": 5
+  },
+  {
+   "truth": 2,
+   "before": 2,
+   "after": 2
+  },
+  {
+   "truth": 6,
+   "before": 6,
+   "after": 6
+  },
+  {
+   "truth": 2,
+   "before": 2,
+   "after": 2
+  },
+  {
+   "truth": 0,
+   "before": 0,
+   "after": 0
+  },
+  {
+   "truth": 8,
+   "before": 8,
+   "after": 8
+  },
+  {
+   "truth": 7,
+   "before": 7,
+   "after": 6
+  },
+  {
+   "truth": 3,
+   "before": 3,
+   "after": 3
+  },
+  {
+   "truth": 1,
+   "before": 1,
+   "after": 0
+  },
+  {
+   "truth": 6,
+   "before": 6,
+   "after": 6
+  },
+  {
+   "truth": 0,
+   "before": 0,
+   "after": 0
+  },
+  {
+   "truth": 8,
+   "before": 8,
+   "after": 8
+  }
+ ]
+}

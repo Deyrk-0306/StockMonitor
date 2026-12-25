@@ -213,6 +213,7 @@ details.calm-section[open]>summary{margin-bottom:12px}
 .ring{width:46px;height:46px;flex:none}.ring circle{fill:none;stroke-width:5}.ring .t{stroke:var(--border)}.ring .v{stroke:var(--purple);stroke-linecap:round;transition:stroke-dasharray .6s var(--spring)}.patrol.alert .ring .v{stroke:var(--yellow)}.ring text{font:700 12px var(--mono);fill:var(--text);text-anchor:middle}
 .patrol-list{list-style:none;margin-top:14px;display:grid;gap:8px;max-height:210px;overflow:auto}.patrol-list li{padding:10px 12px;border-radius:12px;background:var(--surface2);border:1px solid var(--card-line);font-size:13px;line-height:1.6;overflow-wrap:anywhere}.patrol-list .tagline{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.patrol-list .src{font-size:12px;color:var(--text2)}
 .pill{font-size:12px;font-weight:650;border-radius:999px;padding:1px 9px;background:var(--purple-bg);color:var(--purple);white-space:nowrap}.pill.high{background:var(--red-bg);color:var(--red)}.pill.medium,.pill.risk{background:var(--yellow-bg);color:var(--yellow)}.pill.advice{background:var(--purple);color:#fff}.pill.old{background:var(--yellow-bg);color:var(--yellow)}
+.advice{margin-top:16px}.advice[hidden]{display:none}.advice-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:12px;margin-top:14px}.advice-list:empty{display:none}.advice-card{border:1px solid var(--card-line);border-radius:14px;background:var(--surface2);padding:14px 16px;font-size:13px;line-height:1.65;min-width:0;overflow-wrap:anywhere}.advice-card h3{font-size:15px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}.advice-card h3 small{font:500 12px var(--mono);color:var(--text2)}.advice-card h3 .pill{margin-left:auto;font-size:13px;padding:3px 12px}.advice-card h4{font-size:12px;color:var(--text2);margin:12px 0 2px}.advice-card p{margin:4px 0}.advice-card .cites{margin-bottom:6px}.advice-why{color:var(--text2)}.advice-notes{font-size:12px;color:var(--text2);line-height:1.6;margin-top:12px}.advice-notes p+p{margin-top:4px}
 .link-btn{background:none;border:0;color:var(--purple);font:600 12px/1.4 var(--sans);cursor:pointer;padding:0 4px;margin-left:auto}
 .ask{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:10px;align-items:center;background:var(--surface);border:1px solid var(--card-line);box-shadow:var(--card-shadow);border-radius:20px;padding:10px 10px 10px 18px}.ask svg{width:22px;height:22px;color:var(--purple);flex:none}.ask input{flex:1;min-width:180px;border:0;background:transparent;color:var(--text);font:500 15px/1.4 var(--sans);outline-offset:4px}.ask-chips{flex-basis:100%;display:flex;gap:8px;flex-wrap:wrap;padding:0 0 4px 32px}.chip{border:1px solid var(--card-line);background:var(--surface2);color:var(--text2);border-radius:999px;padding:0 14px;font:500 13px/1 var(--sans);cursor:pointer}.chip:hover{color:var(--purple);border-color:var(--purple)}
 .wins-card{padding:12px 16px}.summary-bar{display:grid;grid-template-columns:repeat(6,minmax(0,1fr)) minmax(170px,1.3fr)}.summary-bar .wins-card{border:0;border-left:1px solid var(--border);border-radius:0;box-shadow:none;background:var(--up-bg)}.summary-bar .wins-card .big-mult{font-size:18px;color:var(--up)}.summary-bar .wins-card .big-money{display:none}.sum-item{text-align:left;padding:14px 16px}.sum-item .sl{letter-spacing:0;text-transform:none}.sum-item .sv{font-size:17px;letter-spacing:-.03em;margin-top:4px;overflow-wrap:anywhere}
@@ -261,6 +262,7 @@ body,button,input,select{font-family:var(--sans)}.nav-status,.status-msg,.hero-m
 <section class="patrol" id="patrolPanel" aria-labelledby="patrolTitle"><div class="patrol-head"><svg class="ring" viewBox="0 0 46 46" aria-hidden="true"><circle class="t" cx="23" cy="23" r="19"/><circle class="v" id="patrolRing" cx="23" cy="23" r="19" stroke-dasharray="0 119.4" transform="rotate(-90 23 23)"/><text x="23" y="27" id="patrolCount">—</text></svg><div><h2 id="patrolTitle" aria-live="polite">今日巡檢</h2><p id="patrolMeta">每天第一次開啟時自動檢查</p></div><button class="nav-pill" id="patrolBtn" type="button" onclick="runPatrol(true)">重新檢查</button></div><ul class="patrol-list" id="patrolList"></ul></section>
 <form class="ask" onsubmit="event.preventDefault();askFromHome()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8zM19 16l.8 2.2L22 19l-2.2.8L19 22l-.8-2.2L16 19l2.2-.8z"/></svg><input id="homeAsk" maxlength="1000" autocomplete="off" aria-label="問研究 Agent" placeholder="問 Agent：它會自己查資料，每條建議都附來源"><button class="btn btn-primary" type="submit">詢問</button><div class="ask-chips"><button class="chip" type="button" onclick="askFromHome(this.textContent)">我的持股風險在哪裡？</button><button class="chip" type="button" onclick="askFromHome(this.textContent)">台積電現在該注意什麼？</button><button class="chip" type="button" onclick="askFromHome(this.textContent)">找營收成長、本益比 20 以下的公司</button></div></form>
 </div>
+<section class="patrol advice" id="advicePanel" hidden aria-labelledby="adviceTitle"><div class="patrol-head"><div><h2 id="adviceTitle" aria-live="polite">每日持股建議</h2><p id="adviceMeta"></p></div><button class="nav-pill" id="adviceBtn" type="button" onclick="startAdvice(true)">重新分析</button></div><div class="advice-list" id="adviceList"></div><div class="advice-notes" id="adviceNotes"></div></section>
 <div class="summary-bar"><div class="sum-item"><div class="sl">總成本 TWD</div><div class="sv" id="sumCost">—</div></div><div class="sum-item"><div class="sl">總市值 TWD</div><div class="sv" id="sumValue">—</div></div><div class="sum-item"><div class="sl">總損益 TWD</div><div class="sv" id="sumPnl">—</div></div><div class="sum-item"><div class="sl">獲利持股</div><div class="sv" id="winRate">0%</div></div><div class="sum-item"><div class="sl">台股</div><div class="sv" id="heroTW2">—</div></div><div class="sum-item"><div class="sl">美股</div><div class="sv" id="heroUS2">—</div></div><div class="wins-card" id="topWinCard"><div class="top-label">&#9733; 表現最佳</div><div class="big-mult" id="topWinMult">&mdash;</div><div class="big-money" id="topWinMoney">&mdash;</div><div class="wins-sub" id="topWinSub"><span class="entry">&mdash;</span></div></div></div>
 <p class="research-meta" id="portfolioSource">持股來源：專案預設資料。行情由 Yahoo Finance 提供，抓取時間不等於交易所即時成交時間。</p>
 <div class="sect">台灣市場</div>
@@ -1506,8 +1508,9 @@ function agentAnswer(result){
   return html+(notes.length?'<div class="agent-foot">'+notes.join("")+'</div>':"")
 }
 function agentSteps(steps,label){return'<ul class="steps">'+steps.map(function(s){return'<li class="'+(s.ok?"":"bad")+'">'+esc(s.label)+(s.target?" · "+esc(s.target):"")+(s.error?"："+esc(s.error):"")+'</li>'}).join("")+(label?'<li class="now">'+esc(label)+'</li>':"")+'</ul>'}
+function agentStrategies(){try{var items=readScreenStrategies();return items.length?items.map(function(item){return{name:item.name,criteria:item.criteria}}):undefined}catch(error){return undefined}}
 function runAgent(question,model,onProgress){
-  return postJson("/api/agent/ask",{question:question,model:model||undefined}).then(function(job){return new Promise(function(resolve,reject){
+  return postJson("/api/agent/ask",{question:question,model:model||undefined,strategies:agentStrategies()}).then(function(job){return new Promise(function(resolve,reject){
     var misses=0;function poll(){requestJson(API_HOST+"/api/agent/runs/"+job.id,{method:"GET",mode:"cors"},10000).then(function(run){misses=0;if(run.status==="done")return resolve({result:run.result,steps:run.steps});if(run.status==="error")return reject(new Error(run.error));onProgress(run.steps);setTimeout(poll,900)}).catch(function(error){if(error.status===404||++misses>5)reject(error);else setTimeout(poll,1500)})}poll()})})
 }
 function agentChat(question,box,buttons,model){
@@ -1535,7 +1538,45 @@ function renderPatrol(data){
   if(data.status==="empty")list.innerHTML='<li>先把現在的持股填進來，就會開始每日巡檢。 <button class="link-btn" type="button" onclick="switchTab(\'settings\')">填入持股</button></li>'
   if(!alerts.length&&!missing.length&&data.total)list.innerHTML='<li>停損停利、單日 5% 以上波動和官方公告都檢查過了。'+(data.levels_set?"":' <button class="link-btn" type="button" onclick="switchTab(\'sltp\')">設定停損停利</button>')+'</li>'
 }
-function runPatrol(force){var button=byId("patrolBtn");if(button.disabled){_patrolAgain=true;return Promise.resolve()}button.disabled=true;byId("patrolTitle").textContent="巡檢中…";return postJson("/api/patrol",{force:force===true},120000).then(renderPatrol).catch(function(error){byId("patrolTitle").textContent="巡檢沒有完成";byId("patrolMeta").textContent=error.message}).then(function(){button.disabled=false;if(_patrolAgain){_patrolAgain=false;return runPatrol(false)}})}
+// Daily advice: rules pick holdings, the local model explains, every sentence keeps its sources.
+var _adviceTimer=null,_adviceRun=0,ACTION_PILL={"續抱":"","留意":"medium","考慮減碼":"high","考慮加碼":"advice"};
+function adviceCard(item){
+  var sources={};(item.sources||[]).forEach(function(s,i){sources[s.id]={source:s,index:i+1}})
+  function sourced(row){return row&&row.evidence&&row.evidence.length&&row.evidence.every(function(id){return sources[id]})}
+  function cites(row){return'<div class="cites" aria-label="來源">'+row.evidence.map(function(id){return sourceChip(sources[id].source,sources[id].index)}).join("")+'</div>'}
+  function part(title,rows){rows=(rows||[]).filter(sourced);return rows.length?'<h4>'+title+'</h4>'+rows.map(function(row){return'<p>'+esc(row.text)+'</p>'+cites(row)}).join(""):""}
+  var full=item.action&&["support","against","invalid_if"].every(function(key){return(item[key]||[]).some(sourced)}),why=(item.signals||[]).filter(sourced)
+  return'<article class="advice-card"><h3>'+esc(item.name)+(item.weight_pct!=null?'<small>占 '+esc(item.weight_pct)+'%</small>':"")+(full?'<span class="pill '+(ACTION_PILL[item.action]||"")+'">'+esc(item.action)+'</span>':'<span class="pill old">沒有建議</span>')+'</h3>'
+    +(full?"":'<p>'+esc(item.reason||"來源不足，今天不給建議")+'</p>')+(why.length?'<h4>為什麼今天看這檔</h4>'+why.map(function(s){return'<p class="advice-why">'+esc(s.text)+'</p>'}).join("")+(full?"":cites({evidence:Array.from(new Set(why.reduce(function(all,s){return all.concat(s.evidence)},[])))})):"")
+    +(full?part("支持的理由",item.support)+part("反對的理由",item.against)+part("什麼情況要重新考慮",item.invalid_if):"")
+    +'<button class="link-btn" type="button" data-q="'+escAttr(item.name+" "+item.symbol+(full?" 今天的建議是「"+item.action+"」，請再查一次資料，正反兩面說明":" 目前有什麼風險？給我建議"))+'" onclick="askFromHome(this.dataset.q)">追問 Agent</button></article>'
+}
+function renderAdvice(data){
+  var panel=byId("advicePanel"),items=data.items||[],running=data.status==="running",notes=[],title,meta
+  panel.hidden=data.status==="empty";byId("adviceBtn").disabled=running;byId("adviceList").innerHTML=items.map(adviceCard).join("")
+  if(running){title="正在看你的持股…";meta=(data.label||"整理持股資料")+(data.total?"（"+(data.done+1)+" / "+data.total+"）":"")+"，通常 1 到 3 分鐘，可以先做別的事"}
+  else if(data.status==="done"){
+    var thin=data.thin||[],missing=data.missing||[],acting=items.filter(function(i){return i.action&&i.action!=="續抱"}).length,none=items.filter(function(i){return!i.action}).length
+    title=items.length?(acting?acting+" 檔值得你想一下":none?none+" 檔有提醒，但今天不給建議":"今天可以先不動作"):!data.reviewed?"今天沒有可以分析的持股":thin.length||missing.length?"部分持股資料不足，無法判斷":"今天不用動作"
+    meta=localDateTime(data.created_at)+" · 檢查 "+data.reviewed+" 檔 · 本機 AI"
+    if(!items.length&&!thin.length&&!missing.length&&data.reviewed)notes.push("停損停利、占比、虧損幅度、均線、RSI 與法人買賣都沒有觸發提醒。")
+    if((data.others||[]).length)notes.push("另外 "+data.others.length+" 檔也有提醒："+data.others.map(function(o){return o.name+"（"+o.text+"）"}).join("、"))
+    if(thin.length)notes.push("資料不足、沒有判斷："+thin.map(function(t){return t.name+"（"+t.reason+"）"}).join("、"))
+    if(missing.length)notes.push("查不到價格："+missing.map(function(m){return m.name}).join("、"))
+    if((data.small||[]).length)notes.push("占比低於 1%，沒有分析："+data.small.join("、"))
+    if(items.length)notes.push("由規則挑出最需要看的 3 檔以內。來源檢查只能確認數字有依據，不能保證推論正確。")
+  }else{title=data.status==="error"?"今天的建議沒有完成":"每日持股建議";meta=data.error||"按「重新分析」開始"}
+  byId("adviceTitle").textContent=title;byId("adviceMeta").textContent=meta
+  byId("adviceNotes").innerHTML=notes.map(function(n){return'<p>'+esc(n)+'</p>'}).join("")+(items.concat(data.thin||[]).some(function(i){return/財報/.test(i.reason||"")})?'<p>到「股票池」更新台股研究資料，並在「個股研究」更新法人資料，再按「重新分析」。</p>':"")
+}
+function startAdvice(force){
+  var run=++_adviceRun,misses=0;clearTimeout(_adviceTimer)
+  function failed(error){if(run!==_adviceRun)return;if(error.status||++misses>5)renderAdvice({status:"error",error:error.message});else _adviceTimer=setTimeout(poll,2500)}
+  function show(data){if(run!==_adviceRun)return;misses=0;if(data.status==="none")return startAdvice(false);renderAdvice(data);if(data.status==="running")_adviceTimer=setTimeout(poll,1500)}
+  function poll(){return requestJson(API_HOST+"/api/advice",{method:"GET",mode:"cors"},10000).then(show).catch(failed)}
+  return postJson("/api/advice",{force:force===true}).then(show).catch(failed)
+}
+function runPatrol(force){var button=byId("patrolBtn");if(button.disabled){_patrolAgain=true;return Promise.resolve()}button.disabled=true;byId("patrolTitle").textContent="巡檢中…";return postJson("/api/patrol",{force:force===true},120000).then(function(data){renderPatrol(data);startAdvice(false)}).catch(function(error){byId("patrolTitle").textContent="巡檢沒有完成";byId("patrolMeta").textContent=error.message}).then(function(){button.disabled=false;if(_patrolAgain){_patrolAgain=false;return runPatrol(false)}})}
 function startV2(){setMarketColor(readPref("SM_MARKET_COLOR")||"tw");setLab(readPref("SM_LAB")==="on");loadModels();loadState().then(function(found){if(found==="setup")return;loadSparks();if(found==="ready")runPatrol(false);else{byId("patrolTitle").textContent="本機服務未連線";byId("patrolMeta").textContent="啟動 start.bat 後會自動巡檢"}})}
 if(!window.__STOCKMONITOR_TEST__){window.addEventListener("hashchange",openLinkedPanel);init();startV2();openLinkedPanel()}
 </script>

@@ -12,7 +12,7 @@ const root = path.resolve(__dirname, "..");
 const OLD = [{ symbol: "2317.TW", name: "舊持股", qty: 10, cost: 200 }, { symbol: "TSLA", name: "特斯拉", qty: 5, cost: 400 }];
 const PRICES = { "2330.TW": 1000, "2317.TW": 200, "TSLA": 300, "6488.TWO": 500, "NVDA": 150 };
 const json = (body, status = 200) => ({ status, contentType: "application/json", body: JSON.stringify(body) });
-let browser, server, base, stateDir, context, page, errors;
+let browser, server, base, stateDir, context, page, errors, advised;
 
 before(async () => { browser = await chromium.launch({ headless: true, ...(process.platform === "win32" ? { channel: "msedge" } : {}) }); });
 after(() => browser.close());
@@ -29,10 +29,11 @@ const state = async () => (await fetch(base + "/api/state")).json();
 const rows = async () => (await state()).holdings.map((h) => [h.symbol, h.qty, h.cost]);
 const status = (text) => page.locator("#settingStatus").getByText(text).waitFor();
 async function open(saved, levels) {
-  context = await browser.newContext(); page = await context.newPage(); errors = [];
+  context = await browser.newContext(); page = await context.newPage(); errors = []; advised = [];
   page.on("pageerror", (e) => errors.push(e.message)); page.on("dialog", (d) => d.accept());
   await context.addInitScript(([rows, sl]) => { if (rows && !localStorage.getItem("SM_PORTFOLIO")) localStorage.setItem("SM_PORTFOLIO", JSON.stringify(rows)); if (sl && !localStorage.getItem("SM_SLTP")) localStorage.setItem("SM_SLTP", JSON.stringify(sl)); localStorage.setItem("SM_SPARK", "off"); }, [saved, levels]);
   await page.route("**/api/quote?**", (r) => { const asked = new URL(r.request().url()).searchParams.get("symbols").split(","); return r.fulfill(json({ fetched_at: "2026-12-24T06:00:00Z", quotes: Object.fromEntries(asked.filter((s) => PRICES[s]).map((s) => [s, { price: PRICES[s], change_pct: 1, currency: /TW/.test(s) ? "TWD" : "USD" }])) })); });
+  await page.route("**/api/advice", (r) => { advised.push(r.request().method()); return r.fulfill(json({ status: "empty" })); });
   await page.route("**/api/patrol", async (r) => { const now = await state(); return r.fulfill(json({ status: now.holdings.length ? "ok" : "empty", total: now.holdings.length, checked: now.holdings.length, alerts: now.holdings.map((h) => ({ symbol: h.symbol, name: h.name, level: "info", type: "move", text: h.symbol, source: { name: "測試" } })), missing: [] })); });
   await page.goto(base);
 }
@@ -42,7 +43,7 @@ const save = () => page.getByRole("button", { name: "儲存", exact: true }).cli
 
 test("old browser holdings are never used before the user confirms them", async () => {
   await open(OLD); await page.locator("#setupPanel").waitFor();
-  assert.match(await page.locator("#setupList").innerText(), /舊持股.*2317\.TW.*10 股/);
+  assert.deepEqual(advised, []); assert.match(await page.locator("#setupList").innerText(), /舊持股.*2317\.TW.*10 股/);
   assert.equal((await state()).initialized, false); assert.equal(await page.locator("#patrolPanel").isVisible(), false);
   await page.locator("#homeAsk").fill("我的風險？"); await page.keyboard.press("Enter");
   await page.locator("#advisorChat").getByText("請先在「總覽」確認持股清單").waitFor();
@@ -59,7 +60,7 @@ test("starting over clears old holdings but keeps them recoverable", async () =>
   await page.locator(".hero-main .hn").getByText("1,500,000").waitFor({ timeout: 5000 });
   // A second browser has no local copy: it must still load holdings and prices from this computer.
   const other = await browser.newContext(), second = await other.newPage();
-  await second.route("**/api/quote?**", (r) => r.fulfill(json({ quotes: { "2330.TW": { price: 1000, currency: "TWD" } } }))); await second.route("**/api/patrol", (r) => r.fulfill(json({ status: "empty", alerts: [], missing: [], total: 0, checked: 0 })));
+  await second.route("**/api/quote?**", (r) => r.fulfill(json({ quotes: { "2330.TW": { price: 1000, currency: "TWD" } } }))); await second.route("**/api/advice", (r) => r.fulfill(json({ status: "empty" }))); await second.route("**/api/patrol", (r) => r.fulfill(json({ status: "empty", alerts: [], missing: [], total: 0, checked: 0 })));
   await second.goto(base); await second.locator(".hero-main .hn").getByText("1,500,000").waitFor({ timeout: 5000 }); await other.close();
   await edit(); for (let i = 0; i < 2; i++) { const before = (await state()).revision; await page.locator("#undoStateBtn").click(); await page.waitForFunction((r) => _state.revision > r, before); }
   assert.deepEqual(errors, []);

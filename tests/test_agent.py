@@ -11,7 +11,7 @@ from unittest import mock
 from scripts import state_store
 from scripts.agent import llm, patrol, prices, runner
 from scripts.agent.evidence import EvidenceBook, gate
-from scripts.agent.tools import SPECS, Toolbox, ToolError, resolve_draft, technicals
+from scripts.agent.tools import SPECS, Toolbox, ToolError, clean_strategies, resolve_draft, technicals
 
 NOW = datetime(2026, 12, 24, 10, tzinfo=timezone.utc)
 
@@ -162,6 +162,68 @@ class AgentTests(unittest.TestCase):
             self.assertEqual(check(text, "E1"), 0, text)
         for text, source in (("股價 900 元，上漲兩成", "E1"), ("股價九百元", "E1"), ("MA20 之上，有 3 個觀察點", "E1"), ("三大法人與營收成長值得留意", "E1"), ("標題提到目標價 2000 元與擴產", "E2")):
             self.assertEqual(check(text, source), 1, text)
+
+    def test_saved_strategy_runs_exactly_as_the_user_set_it(self):
+        saved = clean_strategies([{"name": "存股", "criteria": {"max_pe": 15, "min_yield": 4}}, {"name": "成長", "criteria": {"min_yoy": 20}}])
+        rows = [{"symbol": "2330.TW", "name": "台積電", "metrics": {"pe": 12.0}, "dates": {"valuation": "2026-12-24"}}, {"symbol": "9999.TW", "name": "測試甲", "metrics": {"pe": 9.5}, "dates": {}}]
+        runs = []
+
+        def screen(criteria, path=None):
+            runs.append(criteria)
+            return {"items": rows, "criteria": criteria, "accepted_total": 2, "created_at": "2026-12-24"}
+        box = lambda strategies: Toolbox(EvidenceBook(date(2026, 12, 25)), "用我的策略找股票", fail, fail, state_path=self.state, research_path=self.research, strategies=strategies)
+        with mock.patch("scripts.screening_store.create_run", screen):
+            tools = box(saved)
+            data = tools.call("run_strategy", {"name": "存股", "max_pe": 99})["data"]
+            self.assertEqual((runs[0]["max_pe"], runs[0]["min_yield"], runs[0]["min_yoy"]), (15.0, 4.0, None))
+            self.assertEqual([row["already_held"] for row in data["items"]], [True, False])
+            check = lambda text: len(gate({"claims": [{"kind": "fact", "text": text, "evidence": ["E1"]}]}, tools.book)["claims"])
+            self.assertEqual((check("測試甲本益比 9.5 倍"), check("測試甲本益比 12 倍")), (1, 0))
+            for strategies, name, message in (((), "", "還沒有儲存"), (saved, "", "存股、成長"), (saved, "不存在", "存股、成長")):
+                with self.assertRaisesRegex(ToolError, message):
+                    box(strategies).call("run_strategy", {"name": name})
+            box(saved[:1]).call("run_strategy", {})
+        self.assertEqual(len(runs), 2)
+
+    def test_losses_and_single_day_flows_are_not_dressed_up(self):
+        book = EvidenceBook(date(2026, 12, 25))
+        book.add("portfolio", "x", None, "2026-12-24", None, {"pnl_pct": -28.57})
+        book.add("institutional", "x", None, "2026-12-24", None, {"三大法人當日合計買賣超": 900})
+        book.add("institutional", "x", None, "2026-12-24", None, {"近期紀錄": "最近 4 份資料連續賣超"})
+        check = lambda text, source: len(gate({"claims": [{"kind": "fact", "text": text, "evidence": [source]}]}, book)["claims"])
+        for text, source, kept in (("未實現損益高達 28.57%", "E1", 0), ("獲利 28.57%", "E1", 0), ("未實現虧損 28.57%", "E1", 1), ("未實現損益 -28.57%", "E1", 1),
+                                   ("三大法人持續買超", "E2", 0), ("三大法人當日買超 900 張", "E2", 1), ("法人連續賣超", "E3", 1)):
+            self.assertEqual(check(text, source), kept, text)
+
+    def test_dates_and_field_names_are_not_evidence(self):
+        book = EvidenceBook(date(2026, 12, 25))
+        book.add("price", "x", None, "2026-12-24", None, {"price": 900.0, "note": "2026-11-18 公布", "vs_ma50_pct": 3.0})
+        check = lambda text: len(gate({"claims": [{"kind": "fact", "text": text, "evidence": ["E1"]}]}, book)["claims"])
+        self.assertEqual([check(t) for t in ("上漲 24%", "本益比 18 倍", "2026-12-24 收盤 900 元", "2026 年 12 月收盤 900 元", "vs_ma50_pct 為 3%")], [0, 0, 1, 1, 0])
+
+    def test_old_data_is_not_called_today(self):
+        book = EvidenceBook(date(2026, 12, 25))
+        for as_of in ("2026-10-22", "2026-12-24"):
+            book.add("institutional", "x", None, as_of, None, {"買賣超": -2})
+        check = lambda text, eid: len(gate({"claims": [{"kind": "fact", "text": text, "evidence": [eid]}]}, book)["claims"])
+        self.assertEqual([check("今日買賣超為 -2 張", "E1"), check("2026-10-22 買賣超為 -2 張", "E1"), check("今日買賣超為 -2 張", "E2")], [0, 1, 1])
+
+    def test_stock_finding_rules_only_join_matching_questions(self):
+        find = runner.FIND_STOCKS.search
+        self.assertTrue(all(find(q) for q in ("用葛蘭碧法則去找三個有可能的股票", "推薦我一檔新股票", "幫我找本益比低於 15 的公司", "照我的策略選")))
+        self.assertFalse(any(find(q) for q in ("台積電現在多少錢？", "我的持股最大的風險是什麼？", "鴻海和聯發科的本益比各是多少？")))
+
+    def test_strategies_from_the_page_are_validated(self):
+        self.assertEqual(clean_strategies(None), [])
+        for bad in ("x", [{}], [{"name": "a", "criteria": {"sql": 1}}], [{"name": "a", "criteria": {"max_pe": -1}}], [{"name": "a" * 41, "criteria": {}}], [{"name": "a", "criteria": {}}] * 21):
+            with self.assertRaises(ValueError):
+                clean_strategies(bad)
+
+    def test_average_period_is_a_name_not_a_figure(self):
+        book = EvidenceBook(date(2026, 12, 25))
+        book.add("technical", "x", None, "2026-12-24", None, {"ma50": 1050.0, "vs_ma50_pct": -8.0})
+        check = lambda text: len(gate({"claims": [{"kind": "fact", "text": text, "evidence": ["E1"]}]}, book)["claims"])
+        self.assertEqual([check(t) for t in ("低於 50 日均線 8%", "低於 200 日均線 8%", "50 日內漲到 1300 元", "股價 50 元")], [1, 0, 0, 0])
 
     def test_holdings_never_reach_a_cloud_model_or_proxy(self):
         listed = {"models": [{"name": "local:1", "capabilities": ["tools"]}, {"name": "big:cloud", "capabilities": ["tools"]},

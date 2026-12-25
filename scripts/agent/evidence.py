@@ -19,14 +19,16 @@ FRESH_DAYS = {"price": 5, "technical": 5, "institutional": 7, "announcement": 7,
 UNITS = {"兆": 1e12, "億": 1e8, "萬": 1e4, "千": 1e3, "張": 1e3}
 NUMBER = re.compile(r"(?<![A-Za-z0-9.])[-+]?\d[\d,]*(?:\.\d+)?(?![\d])")
 DATE = re.compile(r"(?<!\d)(\d{4})[-/年.](\d{1,2})(?:[-/月.](\d{1,2}))?日?")
-UP = re.compile(r"上漲|漲幅|漲了|年增|月增|成長|買超")
-DOWN = re.compile(r"下跌|跌幅|跌了|年減|月減|衰退|賣超")
+UP = re.compile(r"上漲|漲幅|漲了|年增|月增|成長|買超|獲利|損益")
+DOWN = re.compile(r"下跌|跌幅|跌了|年減|月減|衰退|賣超|虧損")
 UNSOURCED = "目前沒有足夠來源可以回答這個問題，所以不提供建議。"
 FORBIDDEN = re.compile(r"保證(獲利|賺|報酬)|穩賺|必漲|必跌|一定會?(漲|跌|賺)|all[- ]?in|歐印|梭哈|全部賣出|全數賣出|全部出清|清倉|重壓|融資買", re.I)
 OUTSIDE = {"news", "announcement"}
 # Something happened: only a text source can back that, never a price or a ratio.
 EVENT = re.compile(r"宣布|宣佈|公布|公佈|收購|併購|合併案|訴訟|裁員|擴產|簽約|下市|減資|增資|接獲|傳出|報導|訂單|已實現")
 BENCHMARK = re.compile(r"(?:市場|同業|產業|行業|業界|大盤|歷史)(?:的)?(?:平均|均值|水準|水平)")
+# One day of institutional data cannot show a streak.
+STREAK = re.compile(r"(持續|連續|連日|不斷|一直)[^，。；]{0,8}(買超|賣超|買進|賣出|加碼|減碼)")
 DIGITS = {**{d: i for i, d in enumerate("零一二三四五六七八九")}, "〇": 0, "兩": 2}
 CHINESE = re.compile(r"(百分之)?([零〇一二兩三四五六七八九十百千萬億]+)(?=\s*(元|塊|成|倍|點|%|個百分點|張|億|萬|美元|台幣))|百分之([零〇一二兩三四五六七八九十百]+)")
 GLUED = re.compile(r"((?:TWD|NTD|NT|USD|US|EPS|PER|PBR|PE|PB|ROE|ROA))(?=[-+]?\d)|([A-Za-z])(?=\d[\d,.]*\s*(?:元|%|倍|億|萬|美元))", re.I)
@@ -70,6 +72,11 @@ class EvidenceBook:
                            "stale": self._stale(kind, as_of)}
         return key
 
+    def public(self, used) -> list[dict]:
+        """Sources as shown to the user, in the order they were read."""
+        return [{k: v for k, v in item.items() if k != "data"} | {"preview": json.dumps(item["data"], ensure_ascii=False)[:1500]}
+                for key, item in self.items.items() if key in used]
+
     def _stale(self, kind, as_of) -> bool:
         try:
             return (self.today - date.fromisoformat(str(as_of)[:10])).days > FRESH_DAYS.get(kind, 7)
@@ -91,6 +98,7 @@ def _flatten(value, numbers, texts):
     else:
         text = normalize(value)
         texts.append(text)
+        text = DATE.sub(" ", text)  # The 24 in 2026-12-24 must not back a claim of 24%.
         for raw, end in ((m.group(), m.end()) for m in NUMBER.finditer(text)):
             base = float(raw.replace(",", ""))
             numbers.append(base)
@@ -122,6 +130,8 @@ def unsupported_numbers(text, evidence) -> list[str]:
     for item in evidence:
         _flatten([item["data"], item["as_of"], item["source"]], numbers, texts)
     joined, missing = " ".join(texts), []
+    # 50 日均線 names an indicator the evidence holds as ma50; 50 is not a figure.
+    periods = {n for item in evidence for key in item["data"] for n in re.findall(r"(?:ma|rsi|return_)(\d+)", str(key))}
     dates = {(int(y), int(m), int(d) if d else None) for y, m, d in DATE.findall(joined)}
     months = {(y, m) for y, m, _ in dates}
 
@@ -136,7 +146,7 @@ def unsupported_numbers(text, evidence) -> list[str]:
         raw, tail = match.group().replace(",", ""), rest[match.end():].lstrip()
         value, decimals = float(raw), len(raw.partition(".")[2])
         if re.match(r"(日|週|周|個月|月|季|年)", tail) and value == int(value):
-            if value <= 12 or re.search(rf"(?<!\d){int(value)}(?!\d)", joined) or any(value == n for n in numbers):
+            if value <= 12 or (tail[0] == "日" and str(int(value)) in periods) or re.search(rf"(?<!\d){int(value)}(?!\d)", joined) or any(value == n for n in numbers):
                 continue
         # Bare list counters are harmless; anything with a unit or a move is a claim.
         moving = re.search(r"漲|跌|升|降|目標|上看|下看", rest[max(0, match.start() - 8):match.start()]) or re.match(r"個百分點", tail)
@@ -195,10 +205,16 @@ def gate(answer, book: EvidenceBook) -> dict:
             reason = "沒有附來源"
         elif len(cited) != len(ids):
             reason = "引用了不存在的來源"
+        elif re.search(r"[a-z]+\d*_[a-z]", text):
+            reason = "寫了內部欄位名稱，請改用中文說法"
         elif FORBIDDEN.search(text):
             reason = "含有保證報酬或極端操作的說法"
         elif any(word not in json.dumps([item["data"] for item in cited], ensure_ascii=False) for word in BENCHMARK.findall(text)):
             reason = "和平均值比較，但沒有查到平均值"
+        elif re.search(r"今日|今天", text) and all(item["stale"] for item in cited):
+            reason = "把舊資料說成今天，請寫出資料日期"
+        elif STREAK.search(text) and not any(re.search(r"連續", json.dumps(item["data"], ensure_ascii=False)) for item in cited):
+            reason = "說成連續買賣超，但只查到單日資料"
         elif not OUTSIDE & {item["kind"] for item in cited} and any(word not in json.dumps([item["data"] for item in cited], ensure_ascii=False) for word in EVENT.findall(text)):
             reason = "提到事件，但引用的不是新聞或公告"
         else:
@@ -213,6 +229,5 @@ def gate(answer, book: EvidenceBook) -> dict:
             kept.append({"kind": kind, "text": text, "evidence": ids, "stale": all(item["stale"] for item in cited)})
     used = {i for claim in kept for i in claim["evidence"]}
     return {"claims": kept, "removed": removed,
-            "sources": [{k: v for k, v in item.items() if k != "data"} | {"preview": json.dumps(item["data"], ensure_ascii=False)[:1500]}
-                        for key, item in book.items.items() if key in used],
+            "sources": book.public(used),
             "message": None if kept else UNSOURCED}
