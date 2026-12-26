@@ -10,12 +10,12 @@ import tempfile
 import time
 import urllib.parse
 import urllib.request
+from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timedelta, timezone
 
 try:
-    from tradingview_mcp.core.services.yahoo_finance_service import get_market_snapshot, get_price
+    from tradingview_mcp.core.services.yahoo_finance_service import get_price
 except ImportError:
-    get_market_snapshot = None
     get_price = None
 
 try:
@@ -213,7 +213,8 @@ def direct_yahoo_price(symbol):
     latest_prior_close = None
     if closes:
         latest_prior_close = closes[-1]
-        if market_price is None or latest_prior_close == price:
+        # Closes arrive unrounded (38040.01953 for 38040.02), so equal means equal to the cent.
+        if market_price is None or math.isclose(latest_prior_close, price, rel_tol=1e-5):
             latest_prior_close = closes[-2] if len(closes) > 1 else None
     previous = (
         positive_number(meta.get("previousClose"))
@@ -232,6 +233,35 @@ def direct_yahoo_price(symbol):
         "currency": meta.get("currency"),
         "exchange": meta.get("exchangeName", ""),
     }
+
+
+MARKET = {
+    "fx": ("TWD=X", "JPYTWD=X", "EURTWD=X"),
+    "indices": ("^TWII", "^GSPC", "^IXIC", "^SOX", "^DJI", "^VIX"),
+    "etfs": ("SPY", "QQQ", "GLD"),
+    "crypto": ("BTC-USD", "ETH-USD", "SOL-USD", "BNB-USD"),
+}
+
+
+def get_market_snapshot(cached=None):
+    """Exchange rates, indices, ETFs and crypto. A failed symbol keeps its previous quote."""
+    def one(symbol):
+        try:
+            return direct_yahoo_price(symbol)
+        except Exception as exc:
+            log.warning("%s: market quote failed: %s", symbol, exc)
+            return None
+
+    symbols = [symbol for group in MARKET.values() for symbol in group]
+    with ThreadPoolExecutor(6) as pool:
+        quotes = dict(zip(symbols, pool.map(one, symbols)))
+    if not any(quotes.values()):
+        raise RuntimeError("no market quote available")
+    old = {row["symbol"]: row for rows in (cached or {}).values() if isinstance(rows, list) for row in rows if isinstance(row, dict) and row.get("symbol")}
+    fields = ("price", "change", "change_pct", "currency")
+    snapshot = {group: [{"symbol": symbol, **{key: quotes[symbol][key] for key in fields}} if quotes[symbol] else old[symbol]
+                        for symbol in members if quotes[symbol] or symbol in old] for group, members in MARKET.items()}
+    return {**snapshot, "timestamp": datetime.now(timezone.utc).isoformat()}
 
 
 def direct_yahoo_dividends(symbol):
@@ -577,9 +607,7 @@ def main():
 
     print("Fetching market snapshot...")
     try:
-        if get_market_snapshot is None:
-            raise RuntimeError("tradingview-mcp is not installed")
-        snap = get_market_snapshot()
+        snap = get_market_snapshot(object_or_empty(cached_data.get('snapshot')))
         if not isinstance(snap, dict):
             raise ValueError("Market snapshot response is not an object")
         snapshot_status = 'live'
@@ -667,7 +695,7 @@ def main():
     }
 
     write_json_atomic(DATA_PATH, data)
-    if fetched_at == observed_at:
+    if fetched_at == observed_at and not os.environ.get("STOCKMONITOR_DEMO"):
         try:
             # index.html is source code, so the embedded copy carries public market data only.
             sync_inline_snapshot({**data, 'holdings': [], 'watchlist': {}})
@@ -710,6 +738,14 @@ if __name__ == '__main__':
             outcomes.update({"fundamentals/" + key: value for key, value in refresh_research_fundamentals().items()})
         if command in {"--research-cashflows", "--research-all"}:
             outcomes.update({"cashflows/" + key: value for key, value in refresh_research_cashflows().items()})
+        if command == "--research-all":
+            from scripts import institutional_store
+            for market in ("TWSE", "TPEx"):
+                try:
+                    outcomes["institutional/" + market] = institutional_store.update_market(market)
+                except Exception as exc:
+                    log.warning("Institutional trades %s failed; retaining prior snapshot: %s", market, exc)
+                    outcomes["institutional/" + market] = {"error": str(exc)}
         sys.exit(0 if outcomes and all("error" not in item for item in outcomes.values()) else 1)
     if len(sys.argv) > 1:
         sys.exit("usage: fetch_data.py [--research-universe|--research-revenue|--research-fundamentals|--research-cashflows|--research-all]")

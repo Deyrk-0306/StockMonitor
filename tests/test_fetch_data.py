@@ -56,6 +56,21 @@ class FetchDataTests(unittest.TestCase):
             with open(path, "r", encoding="utf-8") as handle:
                 return json.load(handle)
 
+    def test_unrounded_last_close_is_not_taken_as_the_previous_day(self):
+        body = {"chart": {"result": [{"meta": {"regularMarketPrice": 38040.02, "chartPreviousClose": 30000}, "indicators": {"quote": [{"close": [37000.0, 38040.01953]}]}}]}}
+        with mock.patch.object(fetch_data.urllib.request, "urlopen", return_value=contextlib.nullcontext(io.BytesIO(json.dumps(body).encode()))):
+            quote = fetch_data.direct_yahoo_price("^TWII")
+        self.assertEqual((quote["previous_close"], quote["change_pct"]), (37000.0, 2.8109))
+
+    def test_market_overview_has_taiwan_rates_and_keeps_old_quote_on_failure(self):
+        quote = {"price": 32.98, "change": 0.1, "change_pct": 0.3, "currency": "TWD"}
+        with mock.patch.object(fetch_data, "direct_yahoo_price", side_effect=lambda symbol: quote if symbol == "TWD=X" else None):
+            found = fetch_data.get_market_snapshot({"indices": [{"symbol": "^TWII", "price": 38000, "change_pct": 1}]})
+        self.assertEqual(found["fx"], [{"symbol": "TWD=X", **quote}])
+        self.assertEqual(found["indices"], [{"symbol": "^TWII", "price": 38000, "change_pct": 1}])
+        with mock.patch.object(fetch_data, "direct_yahoo_price", side_effect=OSError("offline")), self.assertRaises(RuntimeError):
+            fetch_data.get_market_snapshot({})
+
     def test_load_cache_accepts_valid_object(self):
         with tempfile.TemporaryDirectory() as directory:
             path = os.path.join(directory, "data.json")

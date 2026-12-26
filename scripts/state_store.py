@@ -45,6 +45,7 @@ def connect(path=None) -> sqlite3.Connection:
         CREATE TABLE IF NOT EXISTS agent_runs(id TEXT PRIMARY KEY, created_at TEXT NOT NULL, question TEXT NOT NULL, body TEXT NOT NULL);
         CREATE TABLE IF NOT EXISTS patrols(day TEXT PRIMARY KEY, created_at TEXT NOT NULL, body TEXT NOT NULL);
         CREATE TABLE IF NOT EXISTS advice(day TEXT PRIMARY KEY, created_at TEXT NOT NULL, body TEXT NOT NULL);
+        CREATE TABLE IF NOT EXISTS momentum(period TEXT PRIMARY KEY, created_at TEXT NOT NULL, body TEXT NOT NULL);
     """)
     return db
 

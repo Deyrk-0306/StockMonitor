@@ -78,6 +78,16 @@ assert.equal(normalizeResearchSymbol(" nvda "), "NVDA");
 assert.equal(normalizeResearchSymbol("3680.two"), "3680.TWO");
 assert.equal(normalizeResearchSymbol("../bad"), null);
 assert.deepEqual(movingAverage([1, 2, 3, 4], 3), [null, null, 2, 3]);
+assert.deepEqual(parseMaPeriods("60, 5、20 20"), [5, 20, 60]);
+for (const bad of ["", "abc", "1", "481", "5.5", "2,3,4,5,6,7,8"]) assert.equal(parseMaPeriods(bad), null);
+_granvilleData = { symbol: "X", rows: [1, 2, 3, 4, 5].map((close, i) => ({ time: i + 1, close })) };
+const maView = { symbol: "X", daily: true, rows: [{ time: 4, close: 4 }, { time: 5, close: 5 }] };
+const maStored = global.localStorage;
+global.localStorage = { getItem: () => "2,4,20" };
+assert.deepEqual(maLines(maView).map((line) => line.values), [[3.5, 4.5], [2.5, 3.5], [null, null]]);
+assert.deepEqual(maLines({ ...maView, daily: false })[0].values, [null, 4.5]);
+global.localStorage = maStored;
+_granvilleData = null;
 const chartFixture = {
   meta: { exchangeTimezoneName: "Asia/Taipei" },
   timestamp: [1760000000, 1760086400, 1760172800],

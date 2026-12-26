@@ -31,7 +31,7 @@ from .web.market import MarketRoutes  # noqa: E402
 from .web.private import PrivateRoutes  # noqa: E402
 from .web.research import ResearchRoutes  # noqa: E402
 
-AGENT_PREFIXES = ("/api/state", "/api/agent", "/api/patrol", "/api/advice")
+AGENT_PREFIXES = ("/api/state", "/api/agent", "/api/patrol", "/api/advice", "/api/momentum")
 
 
 class QuoteAPIHandler(MarketRoutes, ResearchRoutes, PrivateRoutes, AgentRoutes, AssistantRoutes, BaseRoutes):

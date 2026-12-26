@@ -15,7 +15,7 @@ let serverStartError;
 let serverOutput = "";
 
 // The page always syncs its own private state on 127.0.0.1; agent_e2e_test.js covers that.
-const isPrivateSync = (url) => /^http:\/\/127\.0\.0\.1:\d+\/api\/(state\/import|patrol|advice)$/.test(url);
+const isPrivateSync = (url) => /^http:\/\/127\.0\.0\.1:\d+\/api\/(state\/import|patrol|advice|momentum)$/.test(url);
 
 async function freePort() {
   const socket = net.createServer();
@@ -71,7 +71,7 @@ before(async () => {
     });
     await context.route("**/api/portfolio", (route) => route.fulfill({ status: 200, contentType: "application/json", body: fixture("portfolio.json") }));
     await context.route("**/api/dividends", (route) => route.fulfill({ status: 200, contentType: "application/json", body: fixture("dividend.json") }));
-    await context.route(/\/api\/(state|patrol|advice|agent\/models)/, (route) => route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ initialized: false, models: [], default: "gpt-oss:20b", status: "empty" }) }));
+    await context.route(/\/api\/(state|patrol|advice|momentum|agent\/models)/, (route) => route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ initialized: false, models: [], default: "gpt-oss:20b", status: "empty" }) }));
     return context;
   };
 });
@@ -405,8 +405,8 @@ test("desktop tabs, charts, holding validation, import preview and manual refres
   await page.goto(baseUrl);
   await page.getByRole("tab", { name: "持股", exact: true }).click();
   await page.getByRole("tab", { name: "圖表" }).click();
-  await page.waitForFunction(() => (document.querySelector("#donutChart")?.getAttribute("aria-label") || "").includes("："));
-  assert.ok(await page.locator("#donutChart").evaluate((canvas) => canvas.width > 0));
+  await page.waitForFunction(() => document.querySelectorAll("#allocationChart .hbar-fill").length > 0);
+  assert.ok(await page.locator("#allocationChart").evaluate((list) => list.clientWidth > 0));
 
   await page.getByRole("tab", { name: "持股" }).click();
   await page.locator("#sqty_0").fill("-1");
@@ -436,7 +436,7 @@ test("desktop tabs, charts, holding validation, import preview and manual refres
   assert.equal(stored[0].price, undefined);
   await page.reload();
   await page.getByRole("tab", { name: "持股" }).click();
-  assert.equal(await page.locator("#settingTbody tr").count(), 1);
+  assert.equal(await page.locator("#settingTbody tr:not(.group-row)").count(), 1);
 
   await page.route("**/api/refresh", (route) => route.fulfill({ status: 202, contentType: "application/json", body: '{"status":"started"}' }));
   await page.route("**/api/status", (route) => route.fulfill({ status: 200, contentType: "application/json", body: '{"status":"ready","last_exit_code":0}' }));
@@ -453,7 +453,7 @@ test("phone layout keeps dashboard and charts inside the viewport", async () => 
   await page.goto(baseUrl);
   await page.getByRole("tab", { name: "持股", exact: true }).click();
   await page.getByRole("tab", { name: "圖表" }).click();
-  await page.waitForFunction(() => document.querySelector("#donutChart")?.width > 0);
+  await page.waitForFunction(() => document.querySelector("#allocationChart")?.clientWidth > 0);
   const sizes = await page.evaluate(() => ({ viewport: innerWidth, content: document.documentElement.scrollWidth }));
   assert.ok(sizes.content <= sizes.viewport + 2, JSON.stringify(sizes));
   await page.getByRole("tab", { name: "持股" }).click();

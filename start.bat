@@ -30,6 +30,10 @@ if exist "%USERPROFILE%\anaconda3\python.exe" (
 REM -- Step 1: Fetch latest prices --
 echo [1/3] Fetching stock prices...
 if "%STOCKMONITOR_SKIP_FETCH%"=="1" goto fetchdone
+if not exist research.sqlite3 (
+  echo First run: downloading public Taiwan market data, about 1 minute...
+  "%PYTHON%" fetch_data.py --research-all
+)
 "%PYTHON%" fetch_data.py
 if %errorlevel% neq 0 (
     echo [WARN] Price fetch had issues, continuing with cached data...

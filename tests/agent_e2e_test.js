@@ -20,6 +20,9 @@ const SRC = [{ id: "E1", source: "台積電 · 本機持股", url: null, as_of: 
 const row = (text, ...evidence) => ({ text, evidence });
 const CARD = { symbol: "2330.TW", name: "台積電", weight_pct: 73.8, action: "考慮減碼", reason: null, signals: [row("占總持股 73.8%", "E1")], support: [row("台積電占總持股 73.8%", "E1")], against: [row("台積電收盤高於 50 日均線", "E2")], invalid_if: [row("台積電跌破 50 日均線 1,050 元", "E2")], sources: SRC };
 const ADVICE = { status: "done", created_at: "2026-12-25T01:05:00Z", reviewed: 2, total: 3, items: [CARD], others: [], thin: [], missing: [], small: ["台泥"] };
+const LIST = { status: "done", updating: false, error: null, period: "2026-11", as_of: "2026-12-24", items: Array.from({ length: 30 }, (_, i) => ({ symbol: `${3001 + i}.TW`, name: i ? `公司${i}` : "甲<img src=x onerror=alert(1)>", growth: 0.8 - i / 100, high: 0.95, close: 1234.5 })),
+  history: [{ period: "2026-11", as_of: "2026-12-24", outcome: null }, { period: "2026-10", as_of: "2026-11-11", outcome: { final: true, through: "2026-12-11", list_pct: -1.25, average_pct: 0.5, etf_pct: 2 } }],
+  backtest: { late: { vs_average: { months_won_pct: 77 }, pick_beats_average_pct: 49.5, worst_fall_pct: -28 }, yearly: { 2026: { list: 45, average: 9, etf: 26 } } } };
 const json = (body, status = 200) => ({ status, contentType: "application/json", body: JSON.stringify(body) });
 let server, browser, base;
 
@@ -46,6 +49,7 @@ async function open(options = {}, setup = async () => {}) {
   await page.route("**/api/portfolio", (r) => r.fulfill(json({ holdings: [], fetched_at: "2026-12-24T06:00:00Z" })));
   await page.route("**/api/chart?**", (r) => r.fulfill(json({ chart: { result: [{ timestamp: [1, 2, 3], meta: {}, indicators: { quote: [{ close: [10, 12, 11] }] } }] } })));
   await page.route("**/api/agent/models", (r) => r.fulfill(json({ models: ["gpt-oss:20b", "gemma4:12b"], default: "gpt-oss:20b" })));
+  await page.route("**/api/momentum", (r) => r.fulfill(json(LIST)));
   await page.route("**/api/advice", (r) => r.fulfill(json(ADVICE)));
   await page.route("**/api/patrol", (r) => { patrols.push(r.request().postDataJSON()); return r.fulfill(json({ day: "2026-12-25", status: "partial", created_at: "2026-12-25T01:00:00Z", checked: 2, total: 3, levels_set: 1,
     alerts: [{ symbol: "2317.TW", name: "鴻海", level: "medium", type: "move", text: "單日下跌 6.1% <img src=x onerror=alert(1)>", source: { name: "證交所", url: "https://www.twse.com.tw/", as_of: "2026-12-24" } }],
@@ -104,6 +108,34 @@ test("daily advice shows progress, both sides and sources, and never invents a c
   assert.deepEqual(errors, []); assert.deepEqual(external, []); await context.close();
 });
 
+test("monthly list shows its limits, real results and a readable failure", async () => {
+  const { context, page, errors, external } = await open();
+  try {
+    await page.evaluate(() => switchTab("universe"));
+    await page.waitForFunction(() => document.querySelectorAll("#momentumRows tr").length === 10);
+    assert.match(await page.locator("#momentumMeta").innerText(), /2026-11 月營收.*2026-12-24/);
+    assert.match(await page.locator("#momentumFacts").innerText(), /77%[\s\S]*49\.5%[\s\S]*只挑一兩檔不可靠[\s\S]*-28%/);
+    assert.match(await page.locator("#momentumRows tr").first().innerText(), /甲<img[\s\S]*\+80\.0%[\s\S]*-5\.0%[\s\S]*1,234\.5/);
+    await page.locator("#momentumMore").click();
+    assert.equal(await page.locator("#momentumRows tr").count(), 30);
+    await page.locator("#momentumRecord > summary").click();
+    assert.match(await page.locator("#momentumHistory").innerText(), /2026-10[\s\S]*已結算[\s\S]*-1\.25%[\s\S]*\+0\.50%[\s\S]*\+2\.00%/);
+    await page.locator("#momentumPanel").screenshot({ path: path.join(out, "momentum-1440.png") });
+    await page.setViewportSize({ width: 390, height: 844 });
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= 390));
+    await page.locator("#momentumPanel").screenshot({ path: path.join(out, "momentum-390.png") });
+    await page.setViewportSize({ width: 1440, height: 960 });
+    await page.locator("#momentumRows button").nth(1).click();
+    assert.equal(await page.locator("#researchSymbolInput").inputValue(), "3002.TW");
+    await page.evaluate(() => switchTab("universe"));
+    await page.unroute("**/api/momentum");
+    await page.route("**/api/momentum", (r) => r.fulfill(json({ status: "error", updating: false, error: "行情來源暫時無法讀取，這次不產生名單" })));
+    await page.evaluate(() => startMomentum());
+    await page.waitForFunction(() => document.querySelector("#momentumMeta").textContent.includes("這次不產生名單"));
+    assert.equal(await page.locator("#momentumRows tr").count(), 0);
+    assert.deepEqual([errors, external], [[], []]);
+  } finally { await context.close(); }
+});
 test("quiet days, thin data and failures are not mixed up", async () => {
   const { context, page, errors } = await open();
   const title = (data) => page.evaluate((d) => { renderAdvice({ status: "done", created_at: "2026-12-25T01:05:00Z", reviewed: 2, items: [], ...d }); return adviceTitle.textContent; }, data);
@@ -116,6 +148,99 @@ test("quiet days, thin data and failures are not mixed up", async () => {
   assert.deepEqual(errors, []); await context.close();
 });
 
+test("candles follow the chosen market colours", async () => {
+  const { context, page } = await open();
+  try {
+    const read = () => page.evaluate(() => [chartColor("--up"), chartColor("--down"), document.querySelector("#candleLegend").textContent]);
+    const [up, down, legend] = await read();
+    assert.match(legend, /紅：上漲/);
+    await page.evaluate(() => setMarketColor("us"));
+    assert.deepEqual(await read(), [down, up, "綠：上漲 · 紅：下跌"]);
+  } finally { await context.close(); }
+});
+test("moving averages can be changed, refuse bad input and survive a reload", async () => {
+  const days = (n) => Array.from({ length: n }, (_, i) => 1.7e9 + i * 86400), series = (n) => ({ chart: { result: [{ timestamp: days(500).slice(-n), meta: { exchangeTimezoneName: "Asia/Taipei" }, indicators: { quote: [{ close: Array.from({ length: n }, (_, i) => 1000 + i), open: Array(n).fill(1000), high: Array(n).fill(1600), low: Array(n).fill(900), volume: Array(n).fill(1000) }] } }] } });
+  const { context, page, errors } = await open({}, async (p) => { await p.unroute("**/api/chart?**"); await p.route("**/api/chart?**", (r) => r.fulfill(json(series(r.request().url().includes("range=2y") ? 500 : 62)))); });
+  try {
+    await page.evaluate(() => openStockResearch("2330.TW"));
+    await page.waitForFunction(() => /MA20 .*MA50/.test(document.querySelector("#maLegend").textContent), null, { timeout: 8000 });
+    await page.getByRole("button", { name: "台股常用" }).click();
+    await page.waitForFunction(() => /MA5 .*MA10 .*MA20 .*MA60 .*MA120 .*MA240 [\d,]+/.test(document.querySelector("#maLegend").textContent), null, { timeout: 8000 });
+    await page.locator("#maPeriods").fill("0, 9999"); await page.locator("#maPeriods").press("Enter");
+    assert.match(await page.locator("#maStatus").innerText(), /2 到 480/);
+    await page.locator("#maPeriods").fill("60 10"); await page.locator("#maPeriods").press("Enter");
+    assert.match(await page.locator("#maLegend").innerText(), /^MA10[^]*MA60/);
+    const taiwan = page.locator("#tab-analysis .tw-only:not(.lab-only)");
+    assert.deepEqual([await taiwan.count(), await taiwan.first().isVisible(), await page.locator(".us-only").isVisible()], [4, true, false]);
+    await page.evaluate(() => openStockResearch("NVDA"));
+    for (const block of await taiwan.all()) assert.equal(await block.isVisible(), false);
+    assert.equal(await page.locator(".us-only").isVisible(), true);
+    const pressed = (name) => page.locator(".market-pick").getByRole("button", { name }).getAttribute("aria-pressed");
+    assert.deepEqual([await pressed("美股"), await pressed("台股")], ["true", "false"]);
+    assert.match(await page.locator("#researchMeta").innerText(), /NVDA · 美股/);
+    await page.locator(".market-pick").getByRole("button", { name: "台股" }).click();
+    assert.equal(await page.locator("#analysisLayout").isVisible(), false);
+    assert.equal(await page.locator("#researchSymbolInput").inputValue(), "");
+    assert.equal((await page.locator("#analysisSymbol option").allInnerTexts()).slice(1).every((text) => /\.TWO?\)$/.test(text)), true);
+    await page.reload(); await page.waitForFunction(() => _state);
+    assert.equal(await page.locator("#maPeriods").inputValue(), "10, 60");
+    assert.deepEqual(errors, []);
+  } finally { await context.close(); }
+});
+test("the agent asks for a market and the button answers it", async () => {
+  const asked = [], choices = [{ label: "台股", question: "台股：推薦股票" }, { label: "美股", question: "美股：推薦股票" }];
+  const { context, page, errors } = await open({}, async (p) => {
+    await p.route("**/api/agent/ask", (r) => { asked.push(r.request().postDataJSON().question); return r.fulfill(json({ id: "m" + asked.length })); });
+    await p.route("**/api/agent/runs/*", (r) => r.fulfill(json({ status: "done", steps: [], result: { claims: [], sources: [], removed: [], gaps: [], drafts: [], assumed: [], ...(asked.length === 1 ? { message: "你想找哪個市場的股票？", choices } : { message: "好" }) } })));
+  });
+  try {
+    await page.locator("#homeAsk").fill("推薦股票"); await page.locator("#homeAsk").press("Enter");
+    const chat = page.locator("#advisorChat"), button = chat.getByRole("button", { name: "台股" });
+    await button.click({ timeout: 8000 });
+    await chat.getByText("好", { exact: true }).waitFor({ timeout: 8000 });
+    assert.deepEqual(asked, ["推薦股票", "台股：推薦股票"]);
+    assert.equal(await button.isDisabled(), true);
+    assert.deepEqual(errors, []);
+  } finally { await context.close(); }
+});
+test("portfolio charts split Taiwan and US holdings", async () => {
+  const { context, page, errors } = await open();
+  try {
+    await page.evaluate(() => { portfolioPositions = () => [["2330.TW", "台積電", "TWD", 300, 60, 25], ["2317.TW", "鴻海", "TWD", 100, -20, -16.67], ["NVDA", "輝達", "USD", 20, -5, -20]].map(([symbol, name, currency, market_value, pnl_total, pnl_pct]) => ({ symbol, name, currency, market_value, pnl_total, pnl_pct })); getUsdTwd = () => 30; toTwd = (v, c) => c === "USD" ? v * 30 : v; switchTab("charts"); initCharts(); });
+    const text = (id) => page.locator(id).innerText().then((value) => value.replace(/\s+/g, " "));
+    assert.match(await text("#marketSplit"), /台股 40\.0% 美股 60\.0%/);
+    assert.match(await text("#allocationChart"), /台股 NT\$400 · 40\.0% 台積電 NT\$300 · 30\.0% 鴻海 NT\$100 · 10\.0% 美股 NT\$600 · 60\.0% 輝達/);
+    assert.match(await text("#pnlChart"), /台股 合計 \+NT\$40 台積電 \+NT\$60 鴻海 −NT\$20 美股 合計 −NT\$150/);
+    const pick = page.locator("#holdingMarket"); await pick.getByRole("button", { name: "美股" }).click();
+    assert.match(await text("#allocationChart"), /^美股 US\$20 · 100\.0% 輝達 US\$20 · 100\.0%$/);
+    assert.equal(await page.locator("#marketSplit").innerText(), "");
+    await pick.getByRole("button", { name: "台股" }).click();
+    assert.doesNotMatch(await text("#trendChart"), /輝達/);
+    assert.deepEqual(errors, []);
+  } finally { await context.close(); }
+});
+test("holdings pages split by market without losing hidden rows, and the exchange rate stays live", async () => {
+  let rate = 32.5;
+  const { context, page, errors } = await open({}, (p) => p.route("**/api/quote?**", (r) => { const names = new URL(r.request().url()).searchParams.get("symbols").split(","); return r.fulfill(json({ status: "live", fetched_at: new Date().toISOString(), failed: [], quotes: Object.fromEntries(names.map((s) => [s, { price: s === "TWD=X" ? rate : 100, change: 1, change_pct: 0.5, currency: s.endsWith("=X") || s.includes(".TW") ? "TWD" : "USD" }])) })); }));
+  try {
+    await page.waitForFunction(() => document.querySelector("#fxLive").textContent.includes("32.500"), null, { timeout: 8000 });
+    rate = 33; await page.evaluate(() => fetchFx());
+    assert.match(await page.locator("#fxLive").innerText(), /33\.000/);
+    assert.equal(await page.evaluate(() => getUsdTwd()), 33);
+    assert.equal(await page.locator("#holdingMarket").isVisible(), false);
+    await page.evaluate(() => { _localPortfolio = [["NVDA", "輝達", "USD"], ["2330.TW", "台積電", "TWD"], ["AAPL", "蘋果", "USD"]].map(([symbol, name, currency]) => recalcHolding({ symbol, name, currency, qty: 1, cost: 80, price: 100 })); switchTab("settings"); });
+    const rows = () => page.locator("#settingTbody tr:visible").evaluateAll((all) => all.map((row) => row.querySelector("input")?.value || row.innerText.replace(/\s+/g, " ").trim()));
+    assert.deepEqual((await rows()).map((text) => text.slice(0, 8)), ["台股 · 1 檔", "2330.TW", "美股 · 2 檔", "NVDA", "AAPL"]);
+    const pick = page.locator("#holdingMarket"); await pick.getByRole("button", { name: "美股" }).click();
+    assert.deepEqual((await rows()).slice(1), ["NVDA", "AAPL"]);
+    assert.deepEqual(await page.evaluate(() => typedHoldings().map((h) => h.symbol)), ["NVDA", "2330.TW", "AAPL"]);
+    await page.evaluate(() => switchTab("sltp")); assert.equal(await page.locator("#sltpTbody tr:visible").count(), 3);
+    await page.evaluate(() => { setHoldingMarket("all"); switchTab("settings"); renderPortfolioRisk({ valuation_complete: true, known_market_value_subtotal_twd: 400, total_market_value_twd: 400, largest_position_pct: 50, positions: [["NVDA", "USD", 200], ["2330.TW", "TWD", 100], ["AAPL", "USD", 100]].map(([symbol, currency, value]) => ({ symbol, currency, market_value_twd: value, weight_pct: value / 4, issues: [] })) }); });
+    const risk = (await page.locator("#riskResult").innerText()).replace(/\s+/g, " ");
+    assert.match(risk, /台股 · 1 檔 市值 TWD 100[^美]*占總資產 25/); assert.match(risk, /美股 · 2 檔 市值 TWD 300.*最大單檔 輝達（NVDA），占美股 66\.67/);
+    assert.deepEqual(errors, []);
+  } finally { await context.close(); }
+});
 test("market colours and advanced mode survive a reload", async () => {
   const { context, page, errors } = await open();
   const color = () => page.locator("#twGrid .sc-change").first().evaluate((el) => getComputedStyle(el).color);
@@ -159,7 +284,7 @@ test("watchlist and holdings persist on the server and can be undone", async () 
   await page.locator("#undoStateBtn").click(); await page.getByText("已復原上一次變更").waitFor();
   assert.equal((await (await fetch(base + "/api/state")).json()).watchlist.includes("AAPL"), false);
   const second = await browser.newContext(); const other = await second.newPage();
-  await other.route("**/api/advice", (r) => r.fulfill(json({ status: "empty" }))); await other.route("**/api/patrol", (r) => r.fulfill(json({ status: "empty" }))); await other.goto(base); await other.waitForFunction(() => _state);
+  await other.route("**/api/momentum", (r) => r.fulfill(json({ status: "none" }))); await other.route("**/api/advice", (r) => r.fulfill(json({ status: "empty" }))); await other.route("**/api/patrol", (r) => r.fulfill(json({ status: "empty" }))); await other.goto(base); await other.waitForFunction(() => _state);
   assert.deepEqual(await other.evaluate(() => _localPortfolio.map((h) => h.symbol).sort()), ["1101.TW", "2317.TW", "2330.TW"]);
   assert.deepEqual(errors, []); await second.close(); await context.close();
 });

@@ -25,6 +25,9 @@ UNSOURCED = "目前沒有足夠來源可以回答這個問題，所以不提供�
 FORBIDDEN = re.compile(r"保證(獲利|賺|報酬)|穩賺|必漲|必跌|一定會?(漲|跌|賺)|all[- ]?in|歐印|梭哈|全部賣出|全數賣出|全部出清|清倉|重壓|融資買", re.I)
 OUTSIDE = {"news", "announcement"}
 # Something happened: only a text source can back that, never a price or a ratio.
+# A price move or an average describes the past; it never shows where the price goes next.
+FORECAST = re.compile(r"有[^，。；]{0,6}(上漲|上升|上行|成長|反彈|下跌|下行|下探|獲利)的?空間|(可望|有望|預期|預計|即將|勢必|將會?|會)(再|持續|繼續|進一步|逐步|止跌)*(上漲|上升|上攻|走高|走升|反彈|回升|下跌|走低|走弱|下探)|可能(會|面臨|出現|將)*(再|持續|繼續|進一步)")
+NOT_FORECAST = re.compile(r"不代表|不保證|不能|無法|不一定|未必|不預測|不表示")
 EVENT = re.compile(r"宣布|宣佈|公布|公佈|收購|併購|合併案|訴訟|裁員|擴產|簽約|下市|減資|增資|接獲|傳出|報導|訂單|已實現")
 BENCHMARK = re.compile(r"(?:市場|同業|產業|行業|業界|大盤|歷史)(?:的)?(?:平均|均值|水準|水平)")
 # One day of institutional data cannot show a streak.
@@ -146,6 +149,9 @@ def unsupported_numbers(text, evidence) -> list[str]:
         raw, tail = match.group().replace(",", ""), rest[match.end():].lstrip()
         value, decimals = float(raw), len(raw.partition(".")[2])
         if re.match(r"(日|週|周|個月|月|季|年)", tail) and value == int(value):
+            if tail[0] == "日" and re.match(r"日(?:的)?(?:累計|平均)?(?:報酬|漲幅|跌幅)", tail) and not any(str(key).startswith(f"return_{int(value)}d") for item in evidence for key in item["data"]) and str(int(value)) in periods:
+                missing.append(match.group())
+                continue
             if value <= 12 or (tail[0] == "日" and str(int(value)) in periods) or re.search(rf"(?<!\d){int(value)}(?!\d)", joined) or any(value == n for n in numbers):
                 continue
         # Bare list counters are harmless; anything with a unit or a move is a claim.
@@ -180,6 +186,59 @@ def _wrong_company(text, cited, book) -> str | None:
     return None
 
 
+COMPARE = re.compile(r"(高於|大於|超過|站上|優於)|(低於|小於|跌破|不及)")
+UNCERTAIN = re.compile(r"若|如果|一旦|假如|未|沒有|是否|能否|等待|直到|曾|再次|重新|停損|停利")
+AVERAGE = re.compile(r"(\d+)\s*(?:日|天)(?=[^\d]{0,6}(?:均|線|平均)|\s*[、與和及])")
+
+
+def _values(text) -> list[tuple[float, bool]]:
+    """Figures as (value, is percent), without periods such as 20 日."""
+    return [(float(m[1]), m[2] == "%") for m in re.finditer(r"(?<![\d.A-Za-z])([-+]?\d+(?:\.\d+)?)(?![\d.]*\d)\s*(%?)(?!\s*(?:日|天|週|周|月|個月|季|年))", text)]
+
+
+def _wrong_comparison(text, cited) -> str | None:
+    """Two real numbers joined by the wrong word: 141.83 低於 137.58."""
+    text = re.sub(r"（[^）]*）|\([^)]*\)|\d{4,6}[A-Z]?\.TWO?", "", re.sub(r"(?<=\d),(?=\d{3})", "", normalize(text)))
+    clauses, previous = re.split(r"[，,。；;！!\n]", text), ""
+    for clause in clauses:
+        marks = [] if UNCERTAIN.search(clause) else list(COMPARE.finditer(clause))
+        for place, mark in enumerate(marks):
+            before = clause[marks[place - 1].end() if place else 0:mark.start()]
+            after = re.split(r"且|而|並|但|RSI|報酬|代表|顯示|表示", clause[mark.end():marks[place + 1].start() if place + 1 < len(marks) else None])[0]
+            above, left, right = bool(mark[1]), _values(before if before.strip(" 且並也仍均皆都") else previous), _values(after)
+            if left and any(percent == left[-1][1] and value != left[-1][0] and (left[-1][0] > value) != above for value, percent in right):
+                return "大小比反了：" + clause.strip()
+            # The price or a shorter average against the averages the tool returned.
+            periods = AVERAGE.findall(after) if re.search(r"均|線", after) else []
+            own = AVERAGE.findall(before)
+            if not periods or re.search(r"RSI|本益比|量|成本|報酬", before):
+                continue
+            for item in cited:
+                data = item["data"]
+                base = data.get("ma" + own[-1]) if own else data.get("close")
+                if isinstance(base, (int, float)) and any(isinstance(data.get("ma" + n), (int, float)) and data["ma" + n] != base and (base > data["ma" + n]) != above for n in periods):
+                    return "大小比反了：" + clause.strip()
+        previous = clause
+    return None
+
+
+def _wrong_average(text, cited) -> str | None:
+    """A 200-day line called short term, or a trigger that has already happened."""
+    clauses = [c for c in re.split(r"[。；;！!\n]", normalize(text)) if c]
+    for clause in clauses:
+        periods = {int(n) for n in AVERAGE.findall(clause)}
+        if periods and (min(periods) >= 100 and "短期" in clause and "長期" not in clause or max(periods) <= 20 and "長期" in clause and "短期" not in clause):
+            return "均線長短說反了：200 日是長期，20 日是短期"
+        for part in re.finditer(r"(?:若|如果|一旦|假如|當)([^，,]*)", clause):
+            below, above = "跌破" in part[1], re.search(r"站上|突破|站回", part[1])
+            for item in cited if below or above else ():
+                close = item["data"].get("close")
+                lines = [item["data"].get("ma" + n) for n in AVERAGE.findall(part[1])]
+                if isinstance(close, (int, float)) and any(isinstance(line, (int, float)) and (close < line if below else close > line) for line in lines):
+                    return "這個條件已經發生，不能當成之後的觀察點"
+    return None
+
+
 def _rows_for(text, item, book) -> dict:
     """In a table, only the rows of the companies in the sentence count."""
     names = named(text, book.names)
@@ -209,6 +268,8 @@ def gate(answer, book: EvidenceBook) -> dict:
             reason = "寫了內部欄位名稱，請改用中文說法"
         elif FORBIDDEN.search(text):
             reason = "含有保證報酬或極端操作的說法"
+        elif FORECAST.search(text) and not NOT_FORECAST.search(text) and not OUTSIDE & {item["kind"] for item in cited}:
+            reason = "預測了未來漲跌，資料只能說明目前狀況"
         elif any(word not in json.dumps([item["data"] for item in cited], ensure_ascii=False) for word in BENCHMARK.findall(text)):
             reason = "和平均值比較，但沒有查到平均值"
         elif re.search(r"今日|今天", text) and all(item["stale"] for item in cited):
@@ -219,7 +280,7 @@ def gate(answer, book: EvidenceBook) -> dict:
             reason = "提到事件，但引用的不是新聞或公告"
         else:
             missing = unsupported_numbers(text, [_rows_for(text, item, book) for item in cited])
-            reason = _wrong_company(text, cited, book)
+            reason = _wrong_company(text, cited, book) or _wrong_comparison(text, cited) or _wrong_average(text, cited)
             if missing and not reason:
                 reason = "數字不在引用的來源內：" + "、".join(missing[:4])
         if reason:

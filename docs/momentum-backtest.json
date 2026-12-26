@@ -1,0 +1,559 @@
+{
+ "run_at": "2026-12-26T14:41:00+08:00",
+ "summary": {
+  "from": "2018-01-11",
+  "split": "2023-05-11",
+  "to": "2026-12-24",
+  "late": {
+   "months": 43,
+   "vs_average": {
+    "monthly_pct": 2.27,
+    "t": 4.1,
+    "months_won_pct": 77
+   },
+   "vs_0050": {
+    "monthly_pct": 0.91,
+    "t": 1.32,
+    "months_won_pct": 47
+   },
+   "pick_beats_average_pct": 48.8,
+   "worst_fall_pct": -28
+  },
+  "yearly": {
+   "2018": {
+    "list": -3,
+    "average": -14,
+    "etf": -8
+   },
+   "2019": {
+    "list": 41,
+    "average": 28,
+    "etf": 37
+   },
+   "2020": {
+    "list": 70,
+    "average": 25,
+    "etf": 39
+   },
+   "2021": {
+    "list": 39,
+    "average": 27,
+    "etf": 16
+   },
+   "2022": {
+    "list": -13,
+    "average": -15,
+    "etf": -19
+   },
+   "2023": {
+    "list": 72,
+    "average": 34,
+    "etf": 19
+   },
+   "2024": {
+    "list": 42,
+    "average": 8,
+    "etf": 52
+   },
+   "2025": {
+    "list": 68,
+    "average": 26,
+    "etf": 48
+   },
+   "2026": {
+    "list": 42,
+    "average": 9,
+    "etf": 26
+   }
+  },
+  "random_monthly_pct": -0.64,
+  "random_range_pct": [
+   -1.32,
+   0.0
+  ]
+ },
+ "methods": {
+  "營收動能＋接近一年新高": {
+   "early": {
+    "months": 64,
+    "vs_average": {
+     "monthly_pct": 1.27,
+     "t": 3.01,
+     "months_won_pct": 69
+    },
+    "vs_0050": {
+     "monthly_pct": 1.3,
+     "t": 2.01,
+     "months_won_pct": 58
+    },
+    "pick_beats_average_pct": 48.3,
+    "worst_fall_pct": -22
+   },
+   "late": {
+    "months": 43,
+    "vs_average": {
+     "monthly_pct": 2.27,
+     "t": 4.1,
+     "months_won_pct": 77
+    },
+    "vs_0050": {
+     "monthly_pct": 0.91,
+     "t": 1.32,
+     "months_won_pct": 47
+    },
+    "pick_beats_average_pct": 48.8,
+    "worst_fall_pct": -28
+   }
+  },
+  "只看營收動能": {
+   "early": {
+    "months": 64,
+    "vs_average": {
+     "monthly_pct": 1.07,
+     "t": 2.36,
+     "months_won_pct": 62
+    },
+    "vs_0050": {
+     "monthly_pct": 1.1,
+     "t": 1.31,
+     "months_won_pct": 58
+    },
+    "pick_beats_average_pct": 45.4,
+    "worst_fall_pct": -32
+   },
+   "late": {
+    "months": 43,
+    "vs_average": {
+     "monthly_pct": 1.08,
+     "t": 1.75,
+     "months_won_pct": 56
+    },
+    "vs_0050": {
+     "monthly_pct": -0.28,
+     "t": -0.32,
+     "months_won_pct": 56
+    },
+    "pick_beats_average_pct": 45.3,
+    "worst_fall_pct": -37
+   }
+  },
+  "只看接近一年新高": {
+   "early": {
+    "months": 64,
+    "vs_average": {
+     "monthly_pct": 0.71,
+     "t": 1.51,
+     "months_won_pct": 62
+    },
+    "vs_0050": {
+     "monthly_pct": 0.73,
+     "t": 1.42,
+     "months_won_pct": 56
+    },
+    "pick_beats_average_pct": 48.0,
+    "worst_fall_pct": -19
+   },
+   "late": {
+    "months": 43,
+    "vs_average": {
+     "monthly_pct": 1.72,
+     "t": 2.48,
+     "months_won_pct": 60
+    },
+    "vs_0050": {
+     "monthly_pct": 0.37,
+     "t": 0.49,
+     "months_won_pct": 53
+    },
+    "pick_beats_average_pct": 47.1,
+    "worst_fall_pct": -24
+   }
+  },
+  "MACD 黃金交叉": {
+   "early": {
+    "months": 64,
+    "vs_average": {
+     "monthly_pct": -0.33,
+     "t": -1.31,
+     "months_won_pct": 41
+    },
+    "vs_0050": {
+     "monthly_pct": -0.31,
+     "t": -0.57,
+     "months_won_pct": 42
+    },
+    "pick_beats_average_pct": 44.2,
+    "worst_fall_pct": -27
+   },
+   "late": {
+    "months": 43,
+    "vs_average": {
+     "monthly_pct": 0.19,
+     "t": 0.42,
+     "months_won_pct": 49
+    },
+    "vs_0050": {
+     "monthly_pct": -1.17,
+     "t": -1.9,
+     "months_won_pct": 44
+    },
+    "pick_beats_average_pct": 43.2,
+    "worst_fall_pct": -32
+   }
+  },
+  "MACD 柱狀體強度": {
+   "early": {
+    "months": 64,
+    "vs_average": {
+     "monthly_pct": 0.14,
+     "t": 0.35,
+     "months_won_pct": 47
+    },
+    "vs_0050": {
+     "monthly_pct": 0.17,
+     "t": 0.23,
+     "months_won_pct": 47
+    },
+    "pick_beats_average_pct": 43.9,
+    "worst_fall_pct": -42
+   },
+   "late": {
+    "months": 43,
+    "vs_average": {
+     "monthly_pct": 1.3,
+     "t": 1.86,
+     "months_won_pct": 56
+    },
+    "vs_0050": {
+     "monthly_pct": -0.06,
+     "t": -0.07,
+     "months_won_pct": 49
+    },
+    "pick_beats_average_pct": 45.3,
+    "worst_fall_pct": -32
+   }
+  },
+  "KD 黃金交叉": {
+   "early": {
+    "months": 64,
+    "vs_average": {
+     "monthly_pct": -0.6,
+     "t": -3.49,
+     "months_won_pct": 36
+    },
+    "vs_0050": {
+     "monthly_pct": -0.57,
+     "t": -1.21,
+     "months_won_pct": 41
+    },
+    "pick_beats_average_pct": 42.8,
+    "worst_fall_pct": -26
+   },
+   "late": {
+    "months": 43,
+    "vs_average": {
+     "monthly_pct": -0.39,
+     "t": -1.86,
+     "months_won_pct": 33
+    },
+    "vs_0050": {
+     "monthly_pct": -1.75,
+     "t": -3.22,
+     "months_won_pct": 30
+    },
+    "pick_beats_average_pct": 42.5,
+    "worst_fall_pct": -32
+   }
+  },
+  "紅 K 吞噬": {
+   "early": {
+    "months": 64,
+    "vs_average": {
+     "monthly_pct": -0.64,
+     "t": -1.86,
+     "months_won_pct": 44
+    },
+    "vs_0050": {
+     "monthly_pct": -0.62,
+     "t": -1.08,
+     "months_won_pct": 45
+    },
+    "pick_beats_average_pct": 44.0,
+    "worst_fall_pct": -26
+   },
+   "late": {
+    "months": 43,
+    "vs_average": {
+     "monthly_pct": -1.01,
+     "t": -2.25,
+     "months_won_pct": 37
+    },
+    "vs_0050": {
+     "monthly_pct": -2.37,
+     "t": -3.69,
+     "months_won_pct": 28
+    },
+    "pick_beats_average_pct": 41.2,
+    "worst_fall_pct": -31
+   }
+  },
+  "錘子線": {
+   "early": {
+    "months": 64,
+    "vs_average": {
+     "monthly_pct": -0.34,
+     "t": -1.66,
+     "months_won_pct": 44
+    },
+    "vs_0050": {
+     "monthly_pct": -0.32,
+     "t": -0.67,
+     "months_won_pct": 45
+    },
+    "pick_beats_average_pct": 44.9,
+    "worst_fall_pct": -24
+   },
+   "late": {
+    "months": 43,
+    "vs_average": {
+     "monthly_pct": -1.13,
+     "t": -4.1,
+     "months_won_pct": 21
+    },
+    "vs_0050": {
+     "monthly_pct": -2.48,
+     "t": -3.95,
+     "months_won_pct": 33
+    },
+    "pick_beats_average_pct": 41.2,
+    "worst_fall_pct": -35
+   }
+  },
+  "本方法＋MACD 黃金交叉": {
+   "early": {
+    "months": 64,
+    "vs_average": {
+     "monthly_pct": 1.13,
+     "t": 2.72,
+     "months_won_pct": 61
+    },
+    "vs_0050": {
+     "monthly_pct": 1.15,
+     "t": 1.86,
+     "months_won_pct": 58
+    },
+    "pick_beats_average_pct": 48.0,
+    "worst_fall_pct": -20
+   },
+   "late": {
+    "months": 43,
+    "vs_average": {
+     "monthly_pct": 2.15,
+     "t": 3.48,
+     "months_won_pct": 72
+    },
+    "vs_0050": {
+     "monthly_pct": 0.8,
+     "t": 1.1,
+     "months_won_pct": 51
+    },
+    "pick_beats_average_pct": 49.7,
+    "worst_fall_pct": -28
+   }
+  },
+  "本方法，只留 MACD 多頭": {
+   "early": {
+    "months": 64,
+    "vs_average": {
+     "monthly_pct": 0.85,
+     "t": 2.07,
+     "months_won_pct": 59
+    },
+    "vs_0050": {
+     "monthly_pct": 0.88,
+     "t": 1.4,
+     "months_won_pct": 53
+    },
+    "pick_beats_average_pct": 47.9,
+    "worst_fall_pct": -27
+   },
+   "late": {
+    "months": 43,
+    "vs_average": {
+     "monthly_pct": 2.51,
+     "t": 3.12,
+     "months_won_pct": 70
+    },
+    "vs_0050": {
+     "monthly_pct": 1.16,
+     "t": 1.27,
+     "months_won_pct": 56
+    },
+    "pick_beats_average_pct": 49.2,
+    "worst_fall_pct": -22
+   }
+  },
+  "本方法＋KD 黃金交叉": {
+   "early": {
+    "months": 64,
+    "vs_average": {
+     "monthly_pct": 1.2,
+     "t": 3.22,
+     "months_won_pct": 67
+    },
+    "vs_0050": {
+     "monthly_pct": 1.22,
+     "t": 1.96,
+     "months_won_pct": 56
+    },
+    "pick_beats_average_pct": 48.6,
+    "worst_fall_pct": -21
+   },
+   "late": {
+    "months": 43,
+    "vs_average": {
+     "monthly_pct": 1.74,
+     "t": 3.17,
+     "months_won_pct": 70
+    },
+    "vs_0050": {
+     "monthly_pct": 0.38,
+     "t": 0.56,
+     "months_won_pct": 40
+    },
+    "pick_beats_average_pct": 48.0,
+    "worst_fall_pct": -31
+   }
+  },
+  "本方法＋紅 K 吞噬": {
+   "early": {
+    "months": 64,
+    "vs_average": {
+     "monthly_pct": 1.31,
+     "t": 3.07,
+     "months_won_pct": 69
+    },
+    "vs_0050": {
+     "monthly_pct": 1.33,
+     "t": 2.12,
+     "months_won_pct": 62
+    },
+    "pick_beats_average_pct": 48.3,
+    "worst_fall_pct": -17
+   },
+   "late": {
+    "months": 43,
+    "vs_average": {
+     "monthly_pct": 2.17,
+     "t": 3.9,
+     "months_won_pct": 74
+    },
+    "vs_0050": {
+     "monthly_pct": 0.81,
+     "t": 1.16,
+     "months_won_pct": 56
+    },
+    "pick_beats_average_pct": 49.3,
+    "worst_fall_pct": -28
+   }
+  }
+ },
+ "sizes": {
+  "3": {
+   "months": 43,
+   "vs_average": {
+    "monthly_pct": 1.41,
+    "t": 0.8,
+    "months_won_pct": 42
+   },
+   "vs_0050": {
+    "monthly_pct": 0.05,
+    "t": 0.03,
+    "months_won_pct": 44
+   },
+   "pick_beats_average_pct": 42.6,
+   "worst_fall_pct": -52
+  },
+  "5": {
+   "months": 43,
+   "vs_average": {
+    "monthly_pct": 2.13,
+    "t": 1.65,
+    "months_won_pct": 49
+   },
+   "vs_0050": {
+    "monthly_pct": 0.77,
+    "t": 0.56,
+    "months_won_pct": 47
+   },
+   "pick_beats_average_pct": 46.5,
+   "worst_fall_pct": -38
+  },
+  "10": {
+   "months": 43,
+   "vs_average": {
+    "monthly_pct": 2.25,
+    "t": 2.03,
+    "months_won_pct": 53
+   },
+   "vs_0050": {
+    "monthly_pct": 0.9,
+    "t": 0.74,
+    "months_won_pct": 42
+   },
+   "pick_beats_average_pct": 47.2,
+   "worst_fall_pct": -36
+  },
+  "20": {
+   "months": 43,
+   "vs_average": {
+    "monthly_pct": 2.28,
+    "t": 3.36,
+    "months_won_pct": 67
+   },
+   "vs_0050": {
+    "monthly_pct": 0.92,
+    "t": 1.15,
+    "months_won_pct": 51
+   },
+   "pick_beats_average_pct": 49.3,
+   "worst_fall_pct": -32
+  },
+  "30": {
+   "months": 43,
+   "vs_average": {
+    "monthly_pct": 2.27,
+    "t": 4.1,
+    "months_won_pct": 77
+   },
+   "vs_0050": {
+    "monthly_pct": 0.91,
+    "t": 1.32,
+    "months_won_pct": 47
+   },
+   "pick_beats_average_pct": 48.8,
+   "worst_fall_pct": -28
+  },
+  "50": {
+   "months": 43,
+   "vs_average": {
+    "monthly_pct": 2.04,
+    "t": 4.42,
+    "months_won_pct": 74
+   },
+   "vs_0050": {
+    "monthly_pct": 0.68,
+    "t": 0.98,
+    "months_won_pct": 49
+   },
+   "pick_beats_average_pct": 48.4,
+   "worst_fall_pct": -29
+  }
+ },
+ "limits": [
+  "已下市公司可能沒有完整納入，結果可能偏樂觀",
+  "選定組合前已看過「接近新高」在後段的表現，後段不算完全沒看過",
+  "每檔等權重，扣約 0.6% 來回成本，未計滑價",
+  "公開資訊觀測站的歷史營收可能含事後更正"
+ ]
+}
