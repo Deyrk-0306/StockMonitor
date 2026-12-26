@@ -26,12 +26,15 @@ FORBIDDEN = re.compile(r"保證(獲利|賺|報酬)|穩賺|必漲|必跌|一定�
 OUTSIDE = {"news", "announcement"}
 # Something happened: only a text source can back that, never a price or a ratio.
 # A price move or an average describes the past; it never shows where the price goes next.
-FORECAST = re.compile(r"有[^，。；]{0,6}(上漲|上升|上行|成長|反彈|下跌|下行|下探|獲利)的?空間|(可望|有望|預期|預計|即將|勢必|將會?|會)(再|持續|繼續|進一步|逐步|止跌)*(上漲|上升|上攻|走高|走升|反彈|回升|下跌|走低|走弱|下探)|可能(會|面臨|出現|將)*(再|持續|繼續|進一步)")
+FORECAST = re.compile(r"有[^，。；]{0,6}(上漲|上升|上行|成長|反彈|回升|回漲|下跌|下行|下探|獲利)的?空間|(可望|有望|預期|預計|即將|勢必|將會?|會)(再|持續|繼續|進一步|逐步|止跌)*(上漲|上升|上攻|走高|走升|反彈|回升|下跌|走低|走弱|下探)|可能(會|面臨|出現|將)*(再|持續|繼續|進一步)")
 NOT_FORECAST = re.compile(r"不代表|不保證|不能|無法|不一定|未必|不預測|不表示")
 EVENT = re.compile(r"宣布|宣佈|公布|公佈|收購|併購|合併案|訴訟|裁員|擴產|簽約|下市|減資|增資|接獲|傳出|報導|訂單|已實現")
-BENCHMARK = re.compile(r"(?:市場|同業|產業|行業|業界|大盤|歷史)(?:的)?(?:平均|均值|水準|水平)")
+BENCHMARK = re.compile(r"(?:市場|同業|產業|行業|業界|大盤|歷史|台股|美股|同類|\d+\s*年)(?:的)?(?:平均|均值|水準|水平)|(?:部分|多數|其他|一般)同業|同業(?=[，。；、]|$)")
+METRICS = {"本益比": r"(^|_)pe(_|$)|本益比", "股價淨值比": r"(^|_)pb(_|$)|淨值比", "殖利率": r"yield|殖利率", "毛利率": r"gross|毛利率", "營業利益率": r"operating|營業利益率|營益率",
+           "淨利率": r"net_margin|淨利率", "負債比": r"debt|liabilit|負債", "RSI": r"rsi"}
+METRIC_VALUE = re.compile("(" + "|".join(METRICS) + r")(?:(?<=RSI)\s*\(?14\)?)?[^\d，,。；;、.]{0,8}?([-+]?\d+(?:\.\d+)?)(?!\d|\s*(?:日|天|年|月))", re.I)
 # One day of institutional data cannot show a streak.
-STREAK = re.compile(r"(持續|連續|連日|不斷|一直)[^，。；]{0,8}(買超|賣超|買進|賣出|加碼|減碼)")
+STREAK = re.compile(r"(持續|連續|連日|不斷|一直)[^，。；]{0,8}(買超|賣超|買進|賣出|加碼|減碼)|(買超|賣超)[^，。；\d]{0,3}(持續|連續|連日|不斷)")
 DIGITS = {**{d: i for i, d in enumerate("零一二三四五六七八九")}, "〇": 0, "兩": 2}
 CHINESE = re.compile(r"(百分之)?([零〇一二兩三四五六七八九十百千萬億]+)(?=\s*(元|塊|成|倍|點|%|個百分點|張|億|萬|美元|台幣))|百分之([零〇一二兩三四五六七八九十百]+)")
 GLUED = re.compile(r"((?:TWD|NTD|NT|USD|US|EPS|PER|PBR|PE|PB|ROE|ROA))(?=[-+]?\d)|([A-Za-z])(?=\d[\d,.]*\s*(?:元|%|倍|億|萬|美元))", re.I)
@@ -239,6 +242,29 @@ def _wrong_average(text, cited) -> str | None:
     return None
 
 
+def _wrong_metric(text, cited) -> str | None:
+    """A real number under the wrong name: 股價淨值比 58.6% when 58.6 is the gross margin."""
+    found = []
+    def walk(value, key=""):
+        if isinstance(value, dict):
+            for name, item in value.items():
+                walk(item, str(name))
+        elif isinstance(value, (list, tuple)):
+            for item in value:
+                walk(item, key)
+        elif isinstance(value, (int, float)) and not isinstance(value, bool):
+            found.append((key, float(value)))
+    for item in cited:
+        walk(item["data"])
+    for match in METRIC_VALUE.finditer(normalize(text)):
+        label, raw = match[1].upper() if match[1].isascii() else match[1], match[2]
+        decimals = len(raw.partition(".")[2])
+        owners = {name for name, keys in METRICS.items() for key, value in found if re.search(keys, key, re.I) and round(abs(value), decimals) == abs(float(raw))}
+        if owners and label not in owners:
+            return f"{raw} 是{'、'.join(sorted(owners))}，不是{label}"
+    return None
+
+
 def _rows_for(text, item, book) -> dict:
     """In a table, only the rows of the companies in the sentence count."""
     names = named(text, book.names)
@@ -274,13 +300,15 @@ def gate(answer, book: EvidenceBook) -> dict:
             reason = "和平均值比較，但沒有查到平均值"
         elif re.search(r"今日|今天", text) and all(item["stale"] for item in cited):
             reason = "把舊資料說成今天，請寫出資料日期"
+        elif claim.get("kind") in {"advice", "risk"} and re.search(r"法人|外資|投信|自營商", text) and not re.search(r"\d{1,2}\s*月|\d{4}[-/]\d{1,2}", text) and any(item["kind"] == "institutional" for item in cited) and all(item["stale"] for item in cited if item["kind"] == "institutional"):
+            reason = "法人資料已經過期，請寫出資料日期"
         elif STREAK.search(text) and not any(re.search(r"連續", json.dumps(item["data"], ensure_ascii=False)) for item in cited):
             reason = "說成連續買賣超，但只查到單日資料"
         elif not OUTSIDE & {item["kind"] for item in cited} and any(word not in json.dumps([item["data"] for item in cited], ensure_ascii=False) for word in EVENT.findall(text)):
             reason = "提到事件，但引用的不是新聞或公告"
         else:
             missing = unsupported_numbers(text, [_rows_for(text, item, book) for item in cited])
-            reason = _wrong_company(text, cited, book) or _wrong_comparison(text, cited) or _wrong_average(text, cited)
+            reason = _wrong_company(text, cited, book) or _wrong_comparison(text, cited) or _wrong_average(text, cited) or _wrong_metric(text, cited)
             if missing and not reason:
                 reason = "數字不在引用的來源內：" + "、".join(missing[:4])
         if reason:

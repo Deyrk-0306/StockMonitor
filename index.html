@@ -437,7 +437,7 @@ body,button,input,select{font-family:var(--sans)}.nav-status,.status-msg,.hero-m
 <label><input id="tvConsent" type="checkbox" onchange="updateTradingViewControls()">同意連線TradingView載入目前公開代號</label><div class="research-actions"><button class="btn btn-outline" id="tvLoad" type="button" onclick="loadTradingView()" disabled>載入TradingView圖表</button><button class="btn btn-outline" type="button" onclick="unloadTradingView('外部圖表已移除，現有連線將由瀏覽器關閉。')">移除外部圖表</button><a id="tvExternal" class="btn btn-outline" style="display:inline-flex;align-items:center;min-height:44px" href="https://www.tradingview.com/" target="_blank" rel="noopener noreferrer">前往TradingView原站</a></div>
 <p id="tvStatus" class="status-msg" role="status" aria-live="polite">尚未載入外部內容。</p><div id="tvHost" style="width:100%;min-width:0"></div><p class="research-meta">圖表由TradingView提供；本站不擷取iframe內行情，不繞過交易所授權。</p>
 </details>
-<details class="research-card"><summary>圖表怎麼看？指標定義與資料限制</summary><div class="research-legend">指標口徑：MA 為收盤價簡單均線，天數可自訂；1 週與 1 個月圖以根數計算；RSI14、MACD 12/26/9、KDJ9 由圖表收盤／高低價在本機計算。資料來源與最近 K 線時間見下方載入結果；技術訊號不等於買賣建議。</div></details>
+<details class="research-card"><summary>圖表怎麼看？指標定義與資料限制</summary><div class="research-legend">指標口徑：MA 為收盤價簡單均線，天數可自訂；1 週與 1 個月圖以根數計算；RSI14（Wilder 平滑）、MACD 12/26/9、KDJ9 由圖表收盤／高低價在本機計算。資料來源與最近 K 線時間見下方載入結果；技術訊號不等於買賣建議。</div></details>
 <div id="analysisLayout" style="display:none;gap:12px">
 <div style="flex:2;min-width:0">
 <div class="chart-box" style="margin-bottom:8px"><div class="cb-title">K 線與均線</div><form class="research-controls" onsubmit="event.preventDefault();setMaPeriods(byId('maPeriods').value)"><label>均線天數 <input id="maPeriods" aria-label="均線天數，用逗號分隔" inputmode="numeric" value="20, 50" maxlength="40" style="width:190px" onchange="setMaPeriods(this.value)"></label><button class="btn btn-outline" type="button" onclick="setMaPeriods('5,10,20,60,120,240')">台股常用</button><button class="btn btn-outline" type="button" onclick="setMaPeriods('20,50')">還原</button><span class="status-msg" id="maStatus" role="status"></span></form><div class="research-zoom"><button class="sort-btn" type="button" onclick="zoomResearch(1)" aria-label="放大 K 線">＋</button><button class="sort-btn" type="button" onclick="zoomResearch(-1)" aria-label="縮小 K 線">−</button><span id="researchZoomLabel" class="research-legend"></span></div><div id="ohlcReadout" class="research-readout" aria-live="polite">移動游標或用方向鍵查看 OHLC</div><div id="kLineContainer" style="height:260px;border-radius:var(--radius);overflow:hidden"></div><div class="research-legend"><span id="candleLegend">紅：上漲 · 綠：下跌</span><span id="maLegend" class="ma-legend"></span></div></div>
@@ -1211,6 +1211,7 @@ function drawMacdChart(canvas,labels,macd,signal,hist){
   ctx.globalAlpha=1;[{v:macd,c:"#0a84ff"},{v:signal,c:"#ff9f0a"}].forEach(function(s){ctx.strokeStyle=s.c;ctx.lineWidth=2;ctx.beginPath();s.v.forEach(function(v,i){var x=p.l+(s.v.length===1?p.pw/2:p.pw*i/(s.v.length-1)),y=p.t+(range.max-v)/(range.max-range.min)*p.ph;if(i===0)ctx.moveTo(x,y);else ctx.lineTo(x,y)});ctx.stroke()})
 }
 var MA_COLORS=["#0a84ff","#ff9f0a","#bf5af2","#64d2ff","#ff6482","#8e8e93"]
+function rsiSeries(closes){var out=[],gain=0,loss=0;for(var i=1;i<closes.length;i++){var change=closes[i]-closes[i-1],up=Math.max(change,0),down=Math.max(-change,0);if(i<=14){gain+=up/14;loss+=down/14}else{gain=(gain*13+up)/14;loss=(loss*13+down)/14}if(i>=14)out.push(loss?100-100/(1+gain/loss):100)}return out}
 function parseMaPeriods(text){
   var items=String(text||"").split(/[^0-9.]+/).filter(Boolean).map(Number),unique=items.filter(function(n,i){return items.indexOf(n)===i}).sort(function(a,b){return a-b})
   return unique.length&&unique.length<=6&&unique.every(function(n){return Number.isInteger(n)&&n>=2&&n<=480})?unique:null
@@ -1269,7 +1270,7 @@ function runAnalysis(){
     var rows=chartRows(result,im[range])
     if(rows.length<20)throw new Error("歷史資料不足，至少需要 20 筆")
     var cl=rows.map(function(row){return row.close}),hi=rows.map(function(row){return row.high}),lo=rows.map(function(row){return row.low}),dates=rows.map(function(row){return row.label}),rsi=[]
-    for(var i=14;i<cl.length;i++){var gain=0,loss=0;for(var j=i-13;j<=i;j++){var change=cl[j]-cl[j-1];if(change>0)gain+=change;else loss-=change}gain/=14;loss/=14;rsi.push(100-100/(1+(gain/(loss||.001))))}
+    rsi=rsiSeries(cl)
     function ema(data,n){var values=[data[0]],multiplier=2/(n+1);for(var index=1;index<data.length;index++)values.push(data[index]*multiplier+values[index-1]*(1-multiplier));return values}
     var e12=ema(cl,12),e26=ema(cl,26),macd=[],signal=[],hist=[],macdSignal
     for(i=0;i<cl.length;i++)macd.push(e12[i]-e26[i]);macdSignal=ema(macd,9);for(i=0;i<cl.length;i++){signal.push(macdSignal[i]);hist.push((macd[i]-macdSignal[i])*2)}

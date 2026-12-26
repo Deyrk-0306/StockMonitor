@@ -99,6 +99,23 @@ class InstitutionalTests(unittest.TestCase):
         self.assertFalse(store.update_market("TWSE", path=self.path, requested_date="2026-10-22", session=session)["ok"])
         self.assertEqual(before, store.profile("2330.TW", path=self.path))
 
+    def test_a_day_without_trading_steps_back_but_a_requested_day_does_not(self):
+        session, closed = mock.Mock(), {"stat": "很抱歉，沒有符合條件的資料!"}
+        asked = []
+        def get(_url, params, timeout):
+            asked.append(params["date"])
+            reply = mock.Mock()
+            reply.json.return_value = twse(day=params["date"]) if len(asked) == 3 else closed
+            return reply
+        session.get.side_effect = get
+        updated = store.update_market("TWSE", path=self.path, session=session)
+        self.assertTrue(updated["ok"])
+        self.assertEqual(updated["reported_date"].replace("-", ""), asked[2])
+        self.assertEqual(len(set(asked)), 3)
+        asked.clear()
+        self.assertFalse(store.update_market("TWSE", path=self.path, requested_date="2026-10-25", session=session)["ok"])
+        self.assertEqual(asked, ["20261025"])
+
     def test_tpex_latest_endpoint_and_input_validation(self):
         session = mock.Mock()
         session.get.return_value.json.return_value = tpex()

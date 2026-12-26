@@ -147,8 +147,9 @@ def save_snapshot(market, payload, *, path=None, fetched_at=None, requested_date
 def update_market(market, *, path=None, requested_date=None, session=None):
     """Fetch one market; returns explicit failure and never discards prior snapshots.
 
-    TWSE defaults to today's Taipei date. Nontrading/unpublished days fail visibly;
-    caller can request a known prior date. TPEx cannot request historical dates.
+    TWSE defaults to the latest published day: weekends, holidays and days not yet
+    published step back, up to two weeks. An explicitly requested day never moves.
+    TPEx cannot request historical dates.
     """
     if market not in SOURCES:
         raise ValueError("unknown institutional market")
@@ -160,11 +161,15 @@ def update_market(market, *, path=None, requested_date=None, session=None):
         if session is None:
             import requests
             session = requests
-        day = requested_date or datetime.now(timezone(timedelta(hours=8))).date().isoformat()
-        params = {"response": "json", "date": day.replace("-", ""), "selectType": "ALLBUT0999"} if market == "TWSE" else None
-        response = session.get(SOURCES[market], params=params, timeout=25)
-        response.raise_for_status()
-        payload = response.json()
+        today = datetime.now(timezone(timedelta(hours=8))).date()
+        days = [requested_date] if requested_date else [day.isoformat() for day in (today - timedelta(days=back) for back in range(15)) if day.weekday() < 5]
+        for day in days if market == "TWSE" else [None]:
+            params = {"response": "json", "date": day.replace("-", ""), "selectType": "ALLBUT0999"} if day else None
+            response = session.get(SOURCES[market], params=params, timeout=25)
+            response.raise_for_status()
+            payload = response.json()
+            if market == "TPEx" or payload.get("stat") == "OK":
+                break
         result = save_snapshot(market, payload, path=path, requested_date=day if market == "TWSE" else None)
         return {"ok": True, **result}
     except Exception as exc:

@@ -207,6 +207,8 @@ class AgentTests(unittest.TestCase):
             book.add("institutional", "x", None, as_of, None, {"買賣超": -2})
         check = lambda text, eid: len(gate({"claims": [{"kind": "fact", "text": text, "evidence": [eid]}]}, book)["claims"])
         self.assertEqual([check("今日買賣超為 -2 張", "E1"), check("2026-10-22 買賣超為 -2 張", "E1"), check("今日買賣超為 -2 張", "E2")], [0, 1, 1])
+        signal = lambda text, eid, kind="advice": len(gate({"claims": [{"kind": kind, "text": text, "evidence": [eid]}]}, book)["claims"])
+        self.assertEqual([signal("需留意三大法人拋售訊號", "E1"), signal("10 月 22 日三大法人賣超", "E1"), signal("需留意三大法人拋售訊號", "E2"), signal("三大法人賣超", "E1", "fact"), signal("法人賣超持續", "E2")], [0, 1, 1, 1, 0])
 
     def test_stock_finding_rules_only_join_matching_questions(self):
         find = runner.FIND_STOCKS.search
