@@ -10,6 +10,7 @@ from datetime import datetime
 
 from .. import state_store
 from .evidence import TAIPEI
+from .prices import plain
 
 MOVE_PCT = 5
 _LOCK = threading.Lock()
@@ -27,12 +28,12 @@ def inspect(state, prices, announcements) -> dict:
             levels, value = state["sltp"].get(symbol, {}), price["price"]
             base = {"symbol": symbol, "name": name, "source": source}
             if levels.get("slPrice") and value <= levels["slPrice"]:
-                alerts.append({**base, "level": "high", "type": "stop_loss", "text": f"收盤 {value:g}，已到停損價 {levels['slPrice']:g}"})
+                alerts.append({**base, "level": "high", "type": "stop_loss", "text": f"收盤 {plain(value)}，已到停損價 {plain(levels['slPrice'])}"})
             if levels.get("tpPrice") and value >= levels["tpPrice"]:
-                alerts.append({**base, "level": "high", "type": "take_profit", "text": f"收盤 {value:g}，已到停利價 {levels['tpPrice']:g}"})
+                alerts.append({**base, "level": "high", "type": "take_profit", "text": f"收盤 {plain(value)}，已到停利價 {plain(levels['tpPrice'])}"})
             change = price.get("change_pct")
             if change is not None and abs(change) >= MOVE_PCT:
-                alerts.append({**base, "level": "medium", "type": "move", "text": f"單日{'上漲' if change > 0 else '下跌'} {abs(change):g}%，收盤 {value:g}"})
+                alerts.append({**base, "level": "medium", "type": "move", "text": f"單日{'上漲' if change > 0 else '下跌'} {plain(abs(change))}%，收盤 {plain(value)}"})
         for item in announcements.get(symbol, []):
             alerts.append({"symbol": symbol, "name": name, "level": "info", "type": "announcement", "text": item["title"], "source": item["source"]})
     order = {"high": 0, "medium": 1, "info": 2}

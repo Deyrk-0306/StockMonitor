@@ -7,6 +7,7 @@ below. The lists are recorded when they are made, so later results are a genuine
 from __future__ import annotations
 
 import json
+import math
 import os
 import re
 import threading
@@ -46,7 +47,7 @@ def features(closes, revenue) -> dict | None:
     if len(closes) < BARS or len(revenue) < MONTHS:
         return None
     closes, revenue = closes[-BARS:], revenue[-MONTHS:]
-    if any(not value or value <= 0 for value in closes) or any(not value or value <= 0 for value in revenue):
+    if any(not value or not math.isfinite(value) or value <= 0 for value in closes + revenue):
         return None
     if any(abs(b / a - 1) > LIMIT for a, b in zip(closes, closes[1:])):
         return None

@@ -82,7 +82,7 @@ def technicals(rows) -> dict:
         gains, losses = (gains * 13 + max(change, 0)) / 14, (losses * 13 + max(-change, 0)) / 14
     last = closes[-1]
     result = {"close": round(last, 2), "ma20": average(20), "ma50": average(50), "ma200": average(200),
-              "rsi14": round(100 - 100 / (1 + gains / losses), 1) if losses else 100.0,
+              "rsi14": round(100 - 100 / (1 + gains / losses), 1) if losses else 100.0 if gains else 50.0,
               "return_20d_pct": round((last / closes[-21] - 1) * 100, 2), "period_high": round(max(closes), 2), "period_low": round(min(closes), 2),
               "from_high_pct": round((last / max(closes) - 1) * 100, 2)}
     for key in ("ma20", "ma50", "ma200"):

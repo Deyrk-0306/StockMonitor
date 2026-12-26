@@ -80,6 +80,7 @@ assert.equal(normalizeResearchSymbol("../bad"), null);
 // Same Wilder RSI as scripts/agent/tools.py, so the chart and the agent never disagree.
 const rsi = rsiSeries(Array.from({ length: 60 }, (_, i) => 100 + ((i * 37) % 23) - ((i * 11) % 17) + i * 0.3));
 assert.equal(rsi.length, 46);
+assert.deepEqual([rsiSeries(Array(20).fill(100)).at(-1), rsiSeries([...Array(20).keys()]).at(-1), rsiSeries([1, 2]).length], [50, 100, 0]);
 assert.equal(rsi.at(-1).toFixed(4), "58.3955");
 assert.deepEqual(movingAverage([1, 2, 3, 4], 3), [null, null, 2, 3]);
 assert.deepEqual(parseMaPeriods("60, 5、20 20"), [5, 20, 60]);

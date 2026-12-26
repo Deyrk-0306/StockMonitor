@@ -62,7 +62,7 @@ def symbol(value) -> str:
 
 
 def number(value, label, *, positive=False) -> float:
-    if isinstance(value, bool) or not isinstance(value, (int, float)) or not math.isfinite(value):
+    if isinstance(value, bool) or not isinstance(value, (int, float)) or isinstance(value, float) and not math.isfinite(value):
         raise ValueError(f"{label}必須是有限數字")
     if value < 0 or (positive and value == 0) or value > 1e12:
         raise ValueError(f"{label}超出允許範圍")

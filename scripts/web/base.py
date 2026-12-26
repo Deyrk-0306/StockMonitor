@@ -16,6 +16,10 @@ CONTENT_SECURITY_POLICY = "; ".join((
     "default-src 'none'", "script-src 'unsafe-inline'", "style-src 'unsafe-inline'", "img-src 'self' data:", "connect-src 'self'",
     "frame-src https://www.tradingview-widget.com", "form-action 'none'", "base-uri 'none'", "frame-ancestors 'none'"))
 
+
+def _refuse(name):
+    raise ValueError(f"{name} is not JSON")
+
 
 class BaseRoutes(http.server.BaseHTTPRequestHandler):
     server_version = "StockMonitor/2.0"
@@ -95,8 +99,8 @@ class BaseRoutes(http.server.BaseHTTPRequestHandler):
             self._send_json(413, {"error": "request body too large"})
             return None
         try:
-            payload = json.loads(self.rfile.read(content_len))
-        except (json.JSONDecodeError, UnicodeDecodeError):
+            payload = json.loads(self.rfile.read(content_len), parse_constant=_refuse)
+        except (ValueError, RecursionError):  # Also NaN, 5,000-digit integers and very deep nesting.
             self._send_json(400, {"error": "invalid JSON"})
             return None
         if not isinstance(payload, dict):

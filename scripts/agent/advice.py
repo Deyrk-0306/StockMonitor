@@ -19,6 +19,7 @@ from .. import institutional_store, state_store
 from . import llm
 from .evidence import EvidenceBook, gate
 from .patrol import today
+from .prices import plain
 from .runner import parse
 from .tools import ToolError
 
@@ -108,24 +109,24 @@ def signals(row, facts) -> list[dict]:
     data, weight = fresh("portfolio"), row.get("weight_pct")
     price, stop, target = data.get("price"), data.get("stop_loss"), data.get("take_profit")
     if price and stop and price <= stop:
-        add("stop", "risk", 100, f"收盤 {price:g}，已到停損價 {stop:g}", own)
+        add("stop", "risk", 100, f"收盤 {plain(price)}，已到停損價 {plain(stop)}", own)
     elif price and stop and data["above_stop_pct"] <= NEAR_STOP:
-        add("near_stop", "risk", 80, f"收盤 {price:g}，離停損價 {stop:g} 剩 {data['above_stop_pct']:g}%", own)
+        add("near_stop", "risk", 80, f"收盤 {plain(price)}，離停損價 {plain(stop)} 剩 {plain(data['above_stop_pct'])}%", own)
     if price and target and price >= target:
-        add("target", "risk", 90, f"收盤 {price:g}，已到停利價 {target:g}", own)
+        add("target", "risk", 90, f"收盤 {plain(price)}，已到停利價 {plain(target)}", own)
     if data and weight is not None and weight >= HEAVY_WEIGHT:
-        add("heavy", "risk", 60, f"占總持股 {weight:g}%", own)
+        add("heavy", "risk", 60, f"占總持股 {plain(weight)}%", own)
     if data.get("pnl_pct") is not None and data["pnl_pct"] <= DEEP_LOSS:
-        add("loss", "risk", 55, f"未實現虧損 {abs(data['pnl_pct']):g}%", own)
+        add("loss", "risk", 55, f"未實現虧損 {plain(abs(data['pnl_pct']))}%", own)
     if data.get("change_pct") is not None and abs(data["change_pct"]) >= MOVE:
-        add("move", "risk" if data["change_pct"] < 0 else "neutral", 45, f"單日{'上漲' if data['change_pct'] > 0 else '下跌'} {abs(data['change_pct']):g}%", own)
+        add("move", "risk" if data["change_pct"] < 0 else "neutral", 45, f"單日{'上漲' if data['change_pct'] > 0 else '下跌'} {plain(abs(data['change_pct']))}%", own)
     trend = fresh("technical")
     above = {n: trend.get(f"vs_ma{n}_pct") for n in (50, 200)}
     below = [n for n in (200, 50) if above[n] is not None and above[n] < 0]
     if below:
-        add("trend", "risk", 50 if below[0] == 200 else 30, f"收盤低於 {below[0]} 日均線 {abs(above[below[0]]):g}%", found["technical"])
+        add("trend", "risk", 50 if below[0] == 200 else 30, f"收盤低於 {below[0]} 日均線 {plain(abs(above[below[0]]))}%", found["technical"])
     if trend.get("rsi14", 50) >= 75:
-        add("hot", "risk", 35, f"RSI {trend['rsi14']:g}，短線偏熱", found["technical"])
+        add("hot", "risk", 35, f"RSI {plain(trend['rsi14'])}，短線偏熱", found["technical"])
     chips = fresh("institutional")
     if chips and facts["streak"] >= 3:
         add("selling", "risk", 40, f"最近 {facts['streak']} 份法人資料都是賣超", found["institutional"])

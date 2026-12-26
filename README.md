@@ -141,7 +141,7 @@ flowchart LR
 
 ## 測試
 
-432 項自動測試，包含真實瀏覽器操作、注入攻擊與資料來源斷線。
+445 項自動測試，包含真實瀏覽器操作、注入攻擊與資料來源斷線。
 
 ```powershell
 python -m unittest discover -s tests

@@ -151,6 +151,9 @@ def unsupported_numbers(text, evidence) -> list[str]:
     for match in NUMBER.finditer(rest):
         raw, tail = match.group().replace(",", ""), rest[match.end():].lstrip()
         value, decimals = float(raw), len(raw.partition(".")[2])
+        if len(raw) > 30:  # No real figure is this long, and int() of an overflow raises.
+            missing.append(match.group())
+            continue
         if re.match(r"(日|週|周|個月|月|季|年)", tail) and value == int(value):
             if tail[0] == "日" and re.match(r"日(?:的)?(?:累計|平均)?(?:報酬|漲幅|跌幅)", tail) and not any(str(key).startswith(f"return_{int(value)}d") for item in evidence for key in item["data"]) and str(int(value)) in periods:
                 missing.append(match.group())

@@ -1211,7 +1211,7 @@ function drawMacdChart(canvas,labels,macd,signal,hist){
   ctx.globalAlpha=1;[{v:macd,c:"#0a84ff"},{v:signal,c:"#ff9f0a"}].forEach(function(s){ctx.strokeStyle=s.c;ctx.lineWidth=2;ctx.beginPath();s.v.forEach(function(v,i){var x=p.l+(s.v.length===1?p.pw/2:p.pw*i/(s.v.length-1)),y=p.t+(range.max-v)/(range.max-range.min)*p.ph;if(i===0)ctx.moveTo(x,y);else ctx.lineTo(x,y)});ctx.stroke()})
 }
 var MA_COLORS=["#0a84ff","#ff9f0a","#bf5af2","#64d2ff","#ff6482","#8e8e93"]
-function rsiSeries(closes){var out=[],gain=0,loss=0;for(var i=1;i<closes.length;i++){var change=closes[i]-closes[i-1],up=Math.max(change,0),down=Math.max(-change,0);if(i<=14){gain+=up/14;loss+=down/14}else{gain=(gain*13+up)/14;loss=(loss*13+down)/14}if(i>=14)out.push(loss?100-100/(1+gain/loss):100)}return out}
+function rsiSeries(closes){var out=[],gain=0,loss=0;for(var i=1;i<closes.length;i++){var change=closes[i]-closes[i-1],up=Math.max(change,0),down=Math.max(-change,0);if(i<=14){gain+=up/14;loss+=down/14}else{gain=(gain*13+up)/14;loss=(loss*13+down)/14}if(i>=14)out.push(loss?100-100/(1+gain/loss):gain?100:50)}return out}
 function parseMaPeriods(text){
   var items=String(text||"").split(/[^0-9.]+/).filter(Boolean).map(Number),unique=items.filter(function(n,i){return items.indexOf(n)===i}).sort(function(a,b){return a-b})
   return unique.length&&unique.length<=6&&unique.every(function(n){return Number.isInteger(n)&&n>=2&&n<=480})?unique:null

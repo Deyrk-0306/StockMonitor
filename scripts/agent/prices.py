@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import math
 import re
 from datetime import datetime, timedelta, timezone
 from decimal import ROUND_HALF_UP, Decimal
@@ -11,6 +12,11 @@ from .. import market_store, official_price_store
 
 LABELS = {"match": "Yahoo 與證交所收盤價相符", "mismatch": "Yahoo 與證交所收盤價不符，不採用",
           "single": "只有 Yahoo 單一來源，未交叉核對", "unavailable": "查不到價格"}
+
+
+def plain(value) -> str:
+    """12345.67 as written; :g would round it to 12345.7 and turn a million into 1e+06."""
+    return format(Decimal(str(round(value, 4))).normalize(), "f")
 
 
 def compare(yahoo_rows, official_rows) -> dict:
@@ -33,7 +39,8 @@ def daily_rows(payload) -> list[dict]:
     quote = result["indicators"]["quote"][0]
     return [{"date": datetime.fromtimestamp(stamp, zone).date().isoformat(), "close": close,
              "volume": (quote.get("volume") or [None] * len(quote["close"]))[index]}
-            for index, (stamp, close) in enumerate(zip(result.get("timestamp") or [], quote["close"])) if close is not None]
+            for index, (stamp, close) in enumerate(zip(result.get("timestamp") or [], quote["close"]))
+            if close is not None and math.isfinite(close) and close > 0]  # A zero is a missing price, never a crash.
 
 
 def latest(symbol, fetch_yahoo, fetch_official, *, path=None, now=None) -> dict:
