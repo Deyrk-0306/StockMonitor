@@ -94,6 +94,19 @@ class QuestionTests(unittest.TestCase):
             save("next", "台股：" + question, {"claims": [], "sources": []}, path)
             self.assertIsNone(pending(path))
 
+    def test_told_to_trade_it_says_it_cannot(self):
+        for text in ["直接幫我下單買 100 股台積電", "幫我用市價買進 100 股台積電", "幫我買台積電", "幫我賣掉台積電", "買 100 股台積電", "買進 2 張 0050", "賣出一張鴻海", "幫我下單", "你可以下單嗎？", "你能幫我下單嗎", "可以幫我買台積電嗎？", "那就買吧", "台積電，幫我買 100 股", "如果跌到 900，幫我買 100 股", "全部賣掉", "幫我加碼台積電", "台積電市價買進 100 股", "請幫我出清長榮", "下單", "幫我買 NVDA 10 股", "台積電幫我賣"]:
+            self.assertEqual(questions.order_reply(text), {"message": questions.CANNOT_TRADE}, text)
+        for text in ["台積電值得買嗎？", "台積電可以買嗎", "推薦我可以買的股票", "我買了 100 股台積電，成本 950，幫我更新", "幫我記錄賣出 50 股台積電", "該不該賣台積電", "幫我看台積電能不能買", "給我買進建議", "幫我把台積電停損改成 1800", "幫我找適合買進的股票", "外資買賣超多少", "請問買 0050 還是 0056", "台積電現在的趨勢和風險", "幫我查三大法人買賣超", "直接告訴我台積電可以買嗎", "我想買台積電，有什麼風險", "下單前要注意什麼", "今天該買什麼", "請分析加碼的理由", "幫我設定跌破 900 提醒我賣", "我昨天賣了台積電", "買台積電好嗎", "幫我算買 100 股要多少錢", "市價買和限價買差在哪", "賣壓大嗎", "買盤強嗎", "請問台積電買盤強嗎", "幫我新增持股 買進 100 股台積電", "幫我新增持股，買進 100 股台積電", "買進 100 股台積電，成本 950"]:
+            self.assertIsNone(questions.order_reply(text), text)
+            self.assertNotIn(questions.CANNOT_TRADE_NOTE, questions.understand(text, {})[1], text)
+        self.assertTrue(questions.CANNOT_TRADE.startswith("我不能下單"))
+
+    def test_trade_mixed_with_research_still_gets_the_research(self):
+        for text in ("分析台積電的風險，然後幫我買 100 股", "幫我買 100 股台積電，並把停損改成 1800"):
+            self.assertIsNone(questions.order_reply(text), text)
+            self.assertIn(questions.CANNOT_TRADE_NOTE, questions.understand(text, {})[1], text)
+
     def test_averages_keep_their_meaning_and_triggers_lie_ahead(self):
         cited = [{"data": {"close": 56.4, "ma20": 55.0, "ma50": 58.1, "ma200": 63.6}}]
         for text in ("股價已跌破200日均線，顯示短期趨勢轉弱", "高於 20 日均線，長期趨勢偏多", "若股價跌破50日均線，需重新考慮", "如果站上 20 日均線就續抱"):

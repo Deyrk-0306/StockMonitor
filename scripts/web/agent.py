@@ -90,5 +90,8 @@ class AgentRoutes:
         if not isinstance(model, str) or not MODEL_RE.fullmatch(model):
             raise ValueError("模型名稱無效")
         known = [*questions.companies().values(), *(row["name"] for row in state_store.read()["holdings"])]
-        question, reply = questions.choose_market(question.strip(), known, runner.pending())
+        question = question.strip()
+        reply = questions.order_reply(question)
+        if reply is None:
+            question, reply = questions.choose_market(question, known, runner.pending())
         return {"id": JOBS.start(question, model, self._toolbox(question, tools.clean_strategies(body.get("strategies"))), reply=reply)}
