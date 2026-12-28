@@ -24,6 +24,16 @@ INTRO = ("我是在你電腦上執行的股票研究 Agent。我會自己查價�
          "查不到就直說，不預測漲跌，也不會下單。\n可以這樣問：\n・台積電現在的趨勢和風險\n・我的持股最大的風險是什麼\n・推薦我幾檔新股票\n・幫我把台積電停損設在 950")
 NEED_TOPIC = "我只回答查得到資料的股票問題。請告訴我公司名稱或代號，例如「台積電的風險」或「2330」；也可以問「我的持股有什麼風險」。"
 
+CANNOT_TRADE = ("我不能下單。StockMonitor 只做研究和提醒，沒有下單功能，也沒有連接券商；買賣由你自己決定和操作。\n"
+                "我可以先幫你查資料，例如「台積電現在的趨勢和風險」。")
+CANNOT_TRADE_NOTE = "我不能下單，買賣由你自己操作；以下只回答其他部分"
+TRADE = r"(下單|掛單|買|賣|加碼|減碼|出清|平倉)"
+# Told to trade, in one clause. "Should I buy" and "I bought" are not orders.
+ORDER = re.compile(rf"(幫我|幫忙|替我|給我|請你?|直接|馬上|立刻|市價|限價|自動|全部|全數).{{0,15}}{TRADE}|^(那就?|好|就)?{TRADE}(進|入|出|掉)?(吧|\s*[\d一二兩三四五六七八九十百千半]+\s*(股|張).*)?$|(你|妳|您)(可以|能|會|可不可以|能不能|會不會)(自動|直接)?下單")
+NOT_ORDER = re.compile(r"[買賣]了|已經?|停損|停利|提醒|通知|觀察|建議|推薦|分析|評估|比較|問|看|查|找|選|挑|算|該|值得|適合|時機|理由|原因|[買賣]點|[買賣]超|[買賣]壓|怎|如何|為什麼|什麼|哪|好嗎|好不好|還是|會不會漲|(可以|能|可不可以|能不能)[買賣]")
+BOOKKEEPING = re.compile(r"新增|記錄|紀錄|更新|成本")  # the trade is done; the user wants the holdings changed
+OTHER_REQUEST = re.compile(r"分析|風險|趨勢|建議|理由|多少|查|看|比較|停損|停利|觀察|更新|改|設|嗎|怎|如何|為什麼")
+
 
 # Asking for new stocks in general, as opposed to asking about one company or the user's holdings.
 WANTS_STOCKS = re.compile(r"新股票|選股|推薦.{0,8}(股|檔|支|標的|公司)|(適合|可以|值得|能|該)(進場|買進?|佈局|布局|投資)的|(買|挑|選)(什麼|哪)|哪些?.{0,3}(檔|支|股票|公司).{0,6}(買|進場|推薦|值得|好)|有.{0,6}(好股|飆股|標的|好的?股票)|找.{0,20}(股|檔|公司)")
@@ -47,6 +57,21 @@ def choose_market(question, known=(), pending=None) -> tuple[str, dict | None]:
     if TAIWAN.search(question) or FILTERED.search(question):
         return question, None
     return question, {"message": WHICH_MARKET, "choices": [taiwan, {"label": "美股", "question": "美股：" + base}], "pending": base}
+
+
+def _orders(question) -> tuple[bool, str]:
+    """Whether any clause tells the agent to trade, and the text of the other clauses."""
+    if BOOKKEEPING.search(question):
+        return False, question
+    clauses = [part.strip() for part in re.split(r"[，,。；;！!？?\n]|然後|接著|並且?|順便", question) if part.strip()]
+    others = [part for part in clauses if NOT_ORDER.search(part) or not ORDER.search(part)]
+    return len(others) < len(clauses), " ".join(others)
+
+
+def order_reply(question) -> dict | None:
+    """A fixed answer when the user only wants a trade; the model is not asked."""
+    ordered, others = _orders(question)
+    return {"message": CANNOT_TRADE} if ordered and not OTHER_REQUEST.search(others) else None
 
 
 def small_talk(question) -> str | None:
@@ -95,6 +120,8 @@ def similar(text, names) -> list[str]:
 def understand(question, names) -> tuple[str, list[str]]:
     """The question with official names, plus what was assumed, so the page can say so."""
     text, notes = question.replace("臺", "台"), []
+    if _orders(text)[0]:
+        notes.append(CANNOT_TRADE_NOTE)
     if OVERALL.fullmatch(EDGE.sub("", text)):
         return ("我的持股整體狀況如何：總市值、未實現損益、最大的風險，以及大盤（台股加權指數 ^TWII）目前的趨勢",
                 ["把「整體狀況」當成你的持股，並附上大盤"])
